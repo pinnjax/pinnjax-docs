@@ -14,7 +14,7 @@
         <link rel="prev" href="../../complexpath/complexpath/">
       
       
-        <link rel="next" href="../../droplet/droplet/">
+        <link rel="next" href="../../../api/init_api/">
       
       
         
@@ -377,8 +377,6 @@
       
         
       
-        
-      
     
     
     
@@ -687,34 +685,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../droplet/droplet/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Time-Dependent 2D (Droplet) [WIP]
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -1158,11 +1128,7 @@ Q_{\mathrm{goldak}} =
 <h2 id="pathing">Pathing<a class="headerlink" href="#pathing" title="Permanent link">#</a></h2>
 <p><em>Pathing</em> is explained in much more detail in <a href="../../complexpath/complexpath/">Example: Complex Pathing</a>, so for more specific questions I'd recommend looking there. However, there we use <a class="autorefs autorefs-internal" title="            circle_waypoint_generator" href="../../../api/pathing/generators/#pinnjax.pathing.generators.circle_waypoint_generator"><code>circle_waypoint_generator()</code></a>, while here we will use <a class="autorefs autorefs-internal" title="            line_waypoint_generator" href="../../../api/pathing/generators/#pinnjax.pathing.generators.line_waypoint_generator"><code>line_waypoint_generator()</code></a>.</p>
 <div class="language-python highlight"><pre><span></span><code><span class="n">waypoints</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">line_waypoint_generator</span><span class="p">(</span>
-    <span class="n">speed</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> 
-    <span class="n">direction</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> 
-    <span class="n">initial</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">3e-3</span><span class="p">,</span> <span class="mf">4e-3</span><span class="p">),</span> 
-    <span class="n">time</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> 
-    <span class="n">segments</span><span class="o">=</span><span class="mi">30</span>
+    <span class="n">speed</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">initial</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">3e-3</span><span class="p">,</span> <span class="mf">4e-3</span><span class="p">),</span> <span class="n">time</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> <span class="n">segments</span><span class="o">=</span><span class="mi">30</span>
 <span class="p">)</span>
 </code></pre></div>
 <p>This creates a line split into <code>30</code> segments, moving in the <code>(1, 0, 0)</code> direction, or straight in the <code class="language-python highlight"><span class="s2">"x"</span></code> direction, at <code>0.01</code> <span class="arithmatex">\(m/s\)</span>, starting from the coordinate <code>(0.0, 3e-3, 4e-3)</code> for the entire <a class="autorefs autorefs-internal" title="            Time" href="../../../api/dataclass/domains/#pinnjax.dataclass.time.Time"><code>Time</code></a> range.</p>
@@ -1203,12 +1169,12 @@ Q_{\mathrm{goldak}} =
 <p>Since the order of the internal <a class="autorefs autorefs-internal" title="            Shape" href="../../../api/geometry/primitives/#pinnjax.geometry.base.Shape"><code>Shapes</code></a> is important for later steps, such as sampling and assigning residuals, this is the internal order:</p>
 <div class="language-python highlight"><pre><span></span><code><span class="n">shapes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Shape</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
     <span class="n">interior</span><span class="p">,</span>
-    <span class="n">left_face</span><span class="p">,</span>      <span class="c1"># -X</span>
-    <span class="n">right_face</span><span class="p">,</span>     <span class="c1"># +X</span>
-    <span class="n">front_face</span><span class="p">,</span>     <span class="c1"># -Y</span>
-    <span class="n">back_face</span><span class="p">,</span>      <span class="c1"># +Y</span>
-    <span class="n">bottom_face</span><span class="p">,</span>    <span class="c1"># -Z</span>
-    <span class="n">top_face</span><span class="p">,</span>       <span class="c1"># +Z</span>
+    <span class="n">left_face</span><span class="p">,</span>  <span class="c1"># -X</span>
+    <span class="n">right_face</span><span class="p">,</span>  <span class="c1"># +X</span>
+    <span class="n">front_face</span><span class="p">,</span>  <span class="c1"># -Y</span>
+    <span class="n">back_face</span><span class="p">,</span>  <span class="c1"># +Y</span>
+    <span class="n">bottom_face</span><span class="p">,</span>  <span class="c1"># -Z</span>
+    <span class="n">top_face</span><span class="p">,</span>  <span class="c1"># +Z</span>
 <span class="p">]</span>
 </code></pre></div>
 <p>But what does that even <em>mean</em>? Luckily, we can visualize this as follows:</p>
@@ -1236,7 +1202,7 @@ Q_{\mathrm{goldak}} =
 </code></pre></div>
 <p>Here the resolutions are provided as a list because we wish to vary the resolution based on the perceived importance of each internal <a class="autorefs autorefs-internal" title="            Shape" href="../../../api/geometry/primitives/#pinnjax.geometry.base.Shape"><code>Shape</code></a>. However, if all <code>resolutions</code> should be the same, <code class="language-python highlight"><span class="n">resolutions</span> <span class="o">=</span> <span class="mf">2e-3</span></code> is equivalent to a full list of identical entries.</p>
 <p>Now let's sample.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">geometry</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">resolutions</span><span class="p">)</span> 
+<div class="language-python highlight"><pre><span></span><code><span class="n">geometry</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">resolutions</span><span class="p">)</span>
 </code></pre></div>
 <p>If you plot following this step using <code class="language-python highlight"><span class="n">geometry</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">show_samples</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>, you'll see something rather cluttered given the additional 61 <a class="autorefs autorefs-internal" title="            Shape" href="../../../api/geometry/primitives/#pinnjax.geometry.base.Shape"><code>Shapes</code></a>, so let's clean that up a bit.</p>
 <div class="language-python highlight"><pre><span></span><code><span class="n">geometry</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">flatten</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1361,8 +1327,8 @@ Q_{\mathrm{goldak}} =
 <div class="language-python highlight"><pre><span></span><code><span class="n">pde</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">GoldakHeatFlux</span><span class="p">(</span><span class="n">thermal_material</span><span class="p">,</span> <span class="n">goldak</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
 <span class="n">robin</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">RobinHeatFlux</span><span class="p">(</span><span class="n">thermal_material</span><span class="p">)</span>
 <span class="n">dirichlet</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">DirichletBoundaryCondition</span><span class="p">(</span>
-        <span class="n">condition</span><span class="o">=</span><span class="n">thermal_material</span><span class="o">.</span><span class="n">ambient_temperature</span> <span class="c1"># 298 K </span>
-    <span class="p">)</span>
+    <span class="n">condition</span><span class="o">=</span><span class="n">thermal_material</span><span class="o">.</span><span class="n">ambient_temperature</span>  <span class="c1"># 298 K</span>
+<span class="p">)</span>
 </code></pre></div>
 <p>The physical residuals are constructed from the governing equations detailed in the <a href="#problem-description">Problem Description</a> by rearranging each equation into residual form such that the resulting expression is equal to zero.</p>
 <p>From there, we take the MSE to calculate the loss.</p>
@@ -1411,7 +1377,7 @@ w_{\mathrm{BC}} + w_{\mathrm{PDE}}
     <span class="n">robin</span><span class="p">,</span>
     <span class="n">dirichlet</span><span class="p">,</span>
     <span class="n">robin</span><span class="p">,</span>
-    <span class="n">pde</span><span class="p">,</span>    <span class="c1"># added path residual - `Box`</span>
+    <span class="n">pde</span><span class="p">,</span>  <span class="c1"># added path residual - `Box`</span>
     <span class="n">robin</span><span class="p">,</span>  <span class="c1"># added path residual - `Rectangle`</span>
 <span class="p">]</span>
 <span class="n">geometry</span><span class="o">.</span><span class="n">assign_residuals</span><span class="p">(</span><span class="n">residual_functions</span><span class="p">)</span>
@@ -1421,18 +1387,15 @@ w_{\mathrm{BC}} + w_{\mathrm{PDE}}
 <h2 id="evaluation">Evaluation<a class="headerlink" href="#evaluation" title="Permanent link">#</a></h2>
 <p>If you play around with the parameters a bit and watch the losses during training, you will come to realize that it can be difficult to know for certain how low the losses have to get to achieve 'decent' results. This is because the Residuals, at least the ones used here, are not normalized, and thus the differences from the expected physics are absolute rather than relative. Simply modifying the material parameters can therefore increase or decrease the loss. In this example, losses can be as high as 1e18 and still be rather "good". Therefore, it is useful to compare our current predictions at runtime to something other than physics to get a better idea of how well our model is currently performing.</p>
 <div class="language-python highlight"><pre><span></span><code><span class="n">ground_truth</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> 
-                            <span class="s2">"_ground_truth"</span> <span class="o">/</span> 
-                            <span class="n">PROJECT_NAME</span> <span class="o">/</span> 
-                            <span class="s2">"FEM_FC_3s.csv"</span>
+    <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"_ground_truth"</span> <span class="o">/</span> <span class="n">PROJECT_NAME</span> <span class="o">/</span> <span class="s2">"FEM_FC_3s.csv"</span>
 <span class="p">)</span>
 <span class="n">evaluation</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">SingleSpatialGridEvaluation</span><span class="o">.</span><span class="n">from_csv_file</span><span class="p">(</span>
     <span class="n">ground_truth_path</span><span class="o">=</span><span class="n">ground_truth</span><span class="p">,</span>
-    <span class="c1"># the model contains the `SpatialDomain`, </span>
+    <span class="c1"># the model contains the `SpatialDomain`,</span>
     <span class="c1"># but the `domain` can be provided instead.</span>
-    <span class="c1"># if the `model` is provided we can evaluate the model </span>
+    <span class="c1"># if the `model` is provided we can evaluate the model</span>
     <span class="c1"># against the `Evaluation` easier.</span>
-    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>  
+    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
     <span class="n">comparison_time</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span>  <span class="c1"># s</span>
     <span class="n">csv_coordinate_column_order</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>  <span class="c1"># to match [x, y, z, t]</span>
     <span class="n">csv_truth_column</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
@@ -1468,11 +1431,7 @@ w_{\mathrm{BC}} + w_{\mathrm{PDE}}
 </div>
 <h2 id="training">Training<a class="headerlink" href="#training" title="Permanent link">#</a></h2>
 <p>Let's now set up the training parameters.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">scheduler</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">exponential_decay</span><span class="p">(</span>
-    <span class="n">init_value</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> 
-    <span class="n">transition_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> 
-    <span class="n">decay_rate</span><span class="o">=</span><span class="mf">0.96</span>
-<span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">scheduler</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">exponential_decay</span><span class="p">(</span><span class="n">init_value</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">transition_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">decay_rate</span><span class="o">=</span><span class="mf">0.96</span><span class="p">)</span>
 </code></pre></div>
 <p>Using <a href="https://optax.readthedocs.io/en/latest/"><code>optax</code></a> means utilizing more than just the schedulers and optimizers used previously. We can also use <a href="https://optax.readthedocs.io/en/latest/"><code>optax</code></a> tools to combine optimizers.</p>
 <div class="language-python highlight"><pre><span></span><code><span class="n">chain</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span>
@@ -1524,7 +1483,7 @@ w_{\mathrm{BC}} + w_{\mathrm{PDE}}
 <p>Since this is a 3D domain, we could of course compare against a 3D grid. However, we can also compare against a 2D domain and take internal slices, which may be more informative than the pure 3D version.</p>
 <div class="language-python highlight"><pre><span></span><code><span class="n">grid_2D</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">RectangularGrid2D</span><span class="p">(</span>
     <span class="n">domain</span><span class="o">=</span><span class="n">updated_model</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span>
-    <span class="n">fixed_coordinates</span><span class="o">=</span><span class="p">{</span><span class="s2">"z"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="mi">2</span><span class="p">])},</span> 
+    <span class="n">fixed_coordinates</span><span class="o">=</span><span class="p">{</span><span class="s2">"z"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="mi">2</span><span class="p">])},</span>
     <span class="n">num_points</span><span class="o">=</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
     <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">min</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">max</span><span class="p">),</span>
     <span class="n">num_times</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
@@ -1568,7 +1527,7 @@ of 2,000,000 spatial-temporal points, and thus model predictions.</p>
     <span class="n">csv_coordinate_column_order</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>  <span class="c1"># to match [x, y, z, t]</span>
     <span class="n">csv_truth_column</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span>
-    <span class="n">show_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> 
+    <span class="n">show_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">x_axis_label</span><span class="o">=</span><span class="s2">"Time [s]"</span><span class="p">,</span>
     <span class="n">y_axis_label</span><span class="o">=</span><span class="s2">"Temperature [K]"</span><span class="p">,</span>
 <span class="p">)</span>

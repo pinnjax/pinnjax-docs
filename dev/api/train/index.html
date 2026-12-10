@@ -375,8 +375,6 @@
       
         
       
-        
-      
     
     
     
@@ -1766,6 +1764,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#pinnjax.train.adaptive_weights.AdaptiveLossWeights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;AdaptiveLossWeights
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1924,6 +1933,9 @@ forward during that backward pass.</p>
 <code>"evaluate"</code> tracks <code>evaluation.metric_key</code> and requires
 <code>evaluation</code>. Early stopping uses <code>training.early_stopping</code>,
 <code>training.patience</code>, and <code>training.rel_tolerance</code>.</p>
+<p><code>KeyboardInterrupt</code> (e.g. Ctrl+C) stops training gracefully: the loop
+exits, wrap-up still runs, and <code>best_model</code> is returned. A second
+interrupt during wrap-up still aborts hard.</p>
 <p>A quasi-Newton optimizer cannot use adaptive weights. The run asks
 whether to continue without adaptive weights or to stop.</p>
 <p>A linesearch optimizer found on GPU is moved to CPU for the run. Any
@@ -2933,7 +2945,45 @@ is missing.</p>
 <span class="normal">845</span>
 <span class="normal">846</span>
 <span class="normal">847</span>
-<span class="normal">848</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">[</span><span class="n">Model</span><span class="p">:</span> <span class="n">NeuralNetwork</span><span class="p">](</span>
+<span class="normal">848</span>
+<span class="normal">849</span>
+<span class="normal">850</span>
+<span class="normal">851</span>
+<span class="normal">852</span>
+<span class="normal">853</span>
+<span class="normal">854</span>
+<span class="normal">855</span>
+<span class="normal">856</span>
+<span class="normal">857</span>
+<span class="normal">858</span>
+<span class="normal">859</span>
+<span class="normal">860</span>
+<span class="normal">861</span>
+<span class="normal">862</span>
+<span class="normal">863</span>
+<span class="normal">864</span>
+<span class="normal">865</span>
+<span class="normal">866</span>
+<span class="normal">867</span>
+<span class="normal">868</span>
+<span class="normal">869</span>
+<span class="normal">870</span>
+<span class="normal">871</span>
+<span class="normal">872</span>
+<span class="normal">873</span>
+<span class="normal">874</span>
+<span class="normal">875</span>
+<span class="normal">876</span>
+<span class="normal">877</span>
+<span class="normal">878</span>
+<span class="normal">879</span>
+<span class="normal">880</span>
+<span class="normal">881</span>
+<span class="normal">882</span>
+<span class="normal">883</span>
+<span class="normal">884</span>
+<span class="normal">885</span>
+<span class="normal">886</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">[</span><span class="n">Model</span><span class="p">:</span> <span class="n">NeuralNetwork</span><span class="p">](</span>
     <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">,</span>
     <span class="n">geometry</span><span class="p">:</span> <span class="n">ComplexShape</span><span class="p">,</span>
     <span class="n">training</span><span class="p">:</span> <span class="n">Training</span><span class="p">,</span>
@@ -2965,6 +3015,10 @@ is missing.</p>
 <span class="sd">    ``"evaluate"`` tracks ``evaluation.metric_key`` and requires</span>
 <span class="sd">    ``evaluation``. Early stopping uses ``training.early_stopping``,</span>
 <span class="sd">    ``training.patience``, and ``training.rel_tolerance``.</span>
+
+<span class="sd">    ``KeyboardInterrupt`` (e.g. Ctrl+C) stops training gracefully: the loop</span>
+<span class="sd">    exits, wrap-up still runs, and ``best_model`` is returned. A second</span>
+<span class="sd">    interrupt during wrap-up still aborts hard.</span>
 
 <span class="sd">    A quasi-Newton optimizer cannot use adaptive weights. The run asks</span>
 <span class="sd">    whether to continue without adaptive weights or to stop.</span>
@@ -3447,270 +3501,305 @@ is missing.</p>
         <span class="p">}</span>
 
     <span class="n">scale</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">magnitude</span><span class="p">,</span> <span class="n">priority</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">get_dtype</span><span class="p">())</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
-        <span class="n">should_update_weights</span> <span class="o">=</span> <span class="n">use_adaptive_weights</span> <span class="ow">and</span> <span class="p">(</span>
-            <span class="p">(</span>
-                <span class="n">i</span> <span class="o">%</span> <span class="n">training</span><span class="o">.</span><span class="n">update_weights_every</span> <span class="o">==</span> <span class="mi">0</span>
-                <span class="ow">and</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span>
-                <span class="ow">and</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="n">training</span><span class="o">.</span><span class="n">update_weights_after</span>
-            <span class="p">)</span>
-            <span class="ow">or</span> <span class="n">i</span> <span class="o">==</span> <span class="n">training</span><span class="o">.</span><span class="n">update_weights_after</span>
-        <span class="p">)</span>
-
-        <span class="n">epoch_perms</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">training</span><span class="o">.</span><span class="n">batch_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">epoch_key</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">fold_in</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">get_seed</span><span class="p">())),</span> <span class="n">i</span><span class="p">)</span>
-            <span class="n">epoch_perms</span> <span class="o">=</span> <span class="n">_epoch_permutations</span><span class="p">(</span>
-                <span class="n">geometry</span><span class="p">,</span>
-                <span class="n">epoch_key</span><span class="p">,</span>
-                <span class="n">shuffle</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">shuffle_batches</span><span class="p">,</span>
-            <span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">use_adaptive_weights</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">weight_manager</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Adaptive weights are enabled but no weight manager exists."</span>
-                <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">should_update_weights</span><span class="p">:</span>
-                <span class="n">weight_samples</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-                <span class="n">weight_indices</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-                <span class="k">if</span> <span class="n">epoch_perms</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="n">batch_size</span> <span class="o">=</span> <span class="n">training</span><span class="o">.</span><span class="n">batch_size</span>
-                    <span class="k">if</span> <span class="n">batch_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Mini-batch permutations exist without a batch size."</span>
-                        <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-                        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-                    <span class="n">weight_samples</span><span class="p">,</span> <span class="n">weight_indices</span> <span class="o">=</span> <span class="n">_training_batch_samples_and_indices</span><span class="p">(</span>
-                        <span class="n">geometry</span><span class="p">,</span>
-                        <span class="n">batch_size</span><span class="p">,</span>
-                        <span class="n">drop_last</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">drop_last_batch</span><span class="p">,</span>
-                        <span class="n">perms</span><span class="o">=</span><span class="n">epoch_perms</span><span class="p">,</span>
-                        <span class="n">step_index</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-                    <span class="p">)</span>
-                <span class="n">weight_manager</span> <span class="o">=</span> <span class="n">weight_manager</span><span class="o">.</span><span class="n">update_weights</span><span class="p">(</span>
-                    <span class="n">model</span><span class="p">,</span>
-                    <span class="n">geometry</span><span class="p">,</span>
-                    <span class="n">scale</span><span class="p">,</span>
-                    <span class="n">samples_list_override</span><span class="o">=</span><span class="n">weight_samples</span><span class="p">,</span>
-                    <span class="n">sample_indices_override</span><span class="o">=</span><span class="n">weight_indices</span><span class="p">,</span>
-                    <span class="n">microbatch_size</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">microbatch_size</span><span class="p">,</span>
-                    <span class="n">gradient_checkpoint</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">gradient_checkpoint</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="n">current_weights</span> <span class="o">=</span> <span class="n">weight_manager</span><span class="o">.</span><span class="n">weights</span>
-
-        <span class="k">if</span> <span class="n">training</span><span class="o">.</span><span class="n">batch_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">model</span><span class="p">,</span> <span class="n">old_model</span><span class="p">,</span> <span class="n">opt_state</span><span class="p">,</span> <span class="n">loss_val</span><span class="p">,</span> <span class="n">total_raw</span><span class="p">,</span> <span class="n">by_class</span><span class="p">,</span> <span class="n">by_type</span> <span class="o">=</span> <span class="n">step_fn</span><span class="p">(</span>
-                <span class="n">model</span><span class="p">,</span>
-                <span class="n">opt_state</span><span class="p">,</span>
-                <span class="n">current_weights</span><span class="p">,</span>
-                <span class="kc">None</span><span class="p">,</span>
-                <span class="kc">None</span><span class="p">,</span>
-                <span class="kc">None</span><span class="p">,</span>
-            <span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">epoch_perms</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Mini-batch training requires epoch permutations."</span>
-                <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-            <span class="n">batch_totals</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="n">batch_loss_vals</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="n">batch_by_class</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="n">batch_by_type</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps_per_epoch</span><span class="p">):</span>
-                <span class="n">so</span><span class="p">,</span> <span class="n">io</span> <span class="o">=</span> <span class="n">_training_batch_samples_and_indices</span><span class="p">(</span>
-                    <span class="n">geometry</span><span class="p">,</span>
-                    <span class="n">training</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span>
-                    <span class="n">drop_last</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">drop_last_batch</span><span class="p">,</span>
-                    <span class="n">perms</span><span class="o">=</span><span class="n">epoch_perms</span><span class="p">,</span>
-                    <span class="n">step_index</span><span class="o">=</span><span class="n">t</span><span class="p">,</span>
-                <span class="p">)</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
+            <span class="n">should_update_weights</span> <span class="o">=</span> <span class="n">use_adaptive_weights</span> <span class="ow">and</span> <span class="p">(</span>
                 <span class="p">(</span>
-                    <span class="n">model</span><span class="p">,</span>
-                    <span class="n">old_model</span><span class="p">,</span>
-                    <span class="n">opt_state</span><span class="p">,</span>
-                    <span class="n">loss_val</span><span class="p">,</span>
-                    <span class="n">total_raw</span><span class="p">,</span>
-                    <span class="n">by_class</span><span class="p">,</span>
-                    <span class="n">by_type</span><span class="p">,</span>
-                <span class="p">)</span> <span class="o">=</span> <span class="n">step_fn</span><span class="p">(</span>
+                    <span class="n">i</span> <span class="o">%</span> <span class="n">training</span><span class="o">.</span><span class="n">update_weights_every</span> <span class="o">==</span> <span class="mi">0</span>
+                    <span class="ow">and</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span>
+                    <span class="ow">and</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="n">training</span><span class="o">.</span><span class="n">update_weights_after</span>
+                <span class="p">)</span>
+                <span class="ow">or</span> <span class="n">i</span> <span class="o">==</span> <span class="n">training</span><span class="o">.</span><span class="n">update_weights_after</span>
+            <span class="p">)</span>
+
+            <span class="n">epoch_perms</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">training</span><span class="o">.</span><span class="n">batch_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">epoch_key</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">fold_in</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">get_seed</span><span class="p">())),</span> <span class="n">i</span><span class="p">)</span>
+                <span class="n">epoch_perms</span> <span class="o">=</span> <span class="n">_epoch_permutations</span><span class="p">(</span>
+                    <span class="n">geometry</span><span class="p">,</span>
+                    <span class="n">epoch_key</span><span class="p">,</span>
+                    <span class="n">shuffle</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">shuffle_batches</span><span class="p">,</span>
+                <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">use_adaptive_weights</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">weight_manager</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Adaptive weights are enabled but no weight manager exists."</span>
+                    <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">should_update_weights</span><span class="p">:</span>
+                    <span class="n">weight_samples</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+                    <span class="n">weight_indices</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+                    <span class="k">if</span> <span class="n">epoch_perms</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="n">batch_size</span> <span class="o">=</span> <span class="n">training</span><span class="o">.</span><span class="n">batch_size</span>
+                        <span class="k">if</span> <span class="n">batch_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Mini-batch permutations exist without a batch size."</span>
+                            <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                        <span class="n">weight_samples</span><span class="p">,</span> <span class="n">weight_indices</span> <span class="o">=</span> <span class="n">_training_batch_samples_and_indices</span><span class="p">(</span>
+                            <span class="n">geometry</span><span class="p">,</span>
+                            <span class="n">batch_size</span><span class="p">,</span>
+                            <span class="n">drop_last</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">drop_last_batch</span><span class="p">,</span>
+                            <span class="n">perms</span><span class="o">=</span><span class="n">epoch_perms</span><span class="p">,</span>
+                            <span class="n">step_index</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+                        <span class="p">)</span>
+                    <span class="n">weight_manager</span> <span class="o">=</span> <span class="n">weight_manager</span><span class="o">.</span><span class="n">update_weights</span><span class="p">(</span>
+                        <span class="n">model</span><span class="p">,</span>
+                        <span class="n">geometry</span><span class="p">,</span>
+                        <span class="n">scale</span><span class="p">,</span>
+                        <span class="n">samples_list_override</span><span class="o">=</span><span class="n">weight_samples</span><span class="p">,</span>
+                        <span class="n">sample_indices_override</span><span class="o">=</span><span class="n">weight_indices</span><span class="p">,</span>
+                        <span class="n">microbatch_size</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">microbatch_size</span><span class="p">,</span>
+                        <span class="n">gradient_checkpoint</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">gradient_checkpoint</span><span class="p">,</span>
+                    <span class="p">)</span>
+                <span class="n">current_weights</span> <span class="o">=</span> <span class="n">weight_manager</span><span class="o">.</span><span class="n">weights</span>
+
+            <span class="k">if</span> <span class="n">training</span><span class="o">.</span><span class="n">batch_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">model</span><span class="p">,</span> <span class="n">old_model</span><span class="p">,</span> <span class="n">opt_state</span><span class="p">,</span> <span class="n">loss_val</span><span class="p">,</span> <span class="n">total_raw</span><span class="p">,</span> <span class="n">by_class</span><span class="p">,</span> <span class="n">by_type</span> <span class="o">=</span> <span class="n">step_fn</span><span class="p">(</span>
                     <span class="n">model</span><span class="p">,</span>
                     <span class="n">opt_state</span><span class="p">,</span>
                     <span class="n">current_weights</span><span class="p">,</span>
-                    <span class="n">so</span><span class="p">,</span>
-                    <span class="n">io</span><span class="p">,</span>
+                    <span class="kc">None</span><span class="p">,</span>
+                    <span class="kc">None</span><span class="p">,</span>
                     <span class="kc">None</span><span class="p">,</span>
                 <span class="p">)</span>
-                <span class="n">batch_totals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">total_raw</span><span class="p">)</span>
-                <span class="n">batch_loss_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">loss_val</span><span class="p">)</span>
-                <span class="n">batch_by_class</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">by_class</span><span class="p">)</span>
-                <span class="n">batch_by_type</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">by_type</span><span class="p">)</span>
-            <span class="n">total_raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">batch_totals</span><span class="p">)))</span>
-            <span class="n">loss_val</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">batch_loss_vals</span><span class="p">)))</span>
-            <span class="n">by_class</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">batch_by_class</span><span class="p">)),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-            <span class="n">by_type</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">batch_by_type</span><span class="p">)),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">epoch_perms</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Mini-batch training requires epoch permutations."</span>
+                    <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                <span class="n">batch_totals</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="n">batch_loss_vals</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="n">batch_by_class</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="n">batch_by_type</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps_per_epoch</span><span class="p">):</span>
+                    <span class="n">so</span><span class="p">,</span> <span class="n">io</span> <span class="o">=</span> <span class="n">_training_batch_samples_and_indices</span><span class="p">(</span>
+                        <span class="n">geometry</span><span class="p">,</span>
+                        <span class="n">training</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span>
+                        <span class="n">drop_last</span><span class="o">=</span><span class="n">training</span><span class="o">.</span><span class="n">drop_last_batch</span><span class="p">,</span>
+                        <span class="n">perms</span><span class="o">=</span><span class="n">epoch_perms</span><span class="p">,</span>
+                        <span class="n">step_index</span><span class="o">=</span><span class="n">t</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="p">(</span>
+                        <span class="n">model</span><span class="p">,</span>
+                        <span class="n">old_model</span><span class="p">,</span>
+                        <span class="n">opt_state</span><span class="p">,</span>
+                        <span class="n">loss_val</span><span class="p">,</span>
+                        <span class="n">total_raw</span><span class="p">,</span>
+                        <span class="n">by_class</span><span class="p">,</span>
+                        <span class="n">by_type</span><span class="p">,</span>
+                    <span class="p">)</span> <span class="o">=</span> <span class="n">step_fn</span><span class="p">(</span>
+                        <span class="n">model</span><span class="p">,</span>
+                        <span class="n">opt_state</span><span class="p">,</span>
+                        <span class="n">current_weights</span><span class="p">,</span>
+                        <span class="n">so</span><span class="p">,</span>
+                        <span class="n">io</span><span class="p">,</span>
+                        <span class="kc">None</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="n">batch_totals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">total_raw</span><span class="p">)</span>
+                    <span class="n">batch_loss_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">loss_val</span><span class="p">)</span>
+                    <span class="n">batch_by_class</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">by_class</span><span class="p">)</span>
+                    <span class="n">batch_by_type</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">by_type</span><span class="p">)</span>
+                <span class="n">total_raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">batch_totals</span><span class="p">)))</span>
+                <span class="n">loss_val</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">batch_loss_vals</span><span class="p">)))</span>
+                <span class="n">by_class</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">batch_by_class</span><span class="p">)),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+                <span class="n">by_type</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">batch_by_type</span><span class="p">)),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
-        <span class="c1"># TODO(@mjryande): maybe recalculate the losses with the new model</span>
-        <span class="c1">#   and save that, or something. Currently it shows the previous loss, not the</span>
-        <span class="c1">#   loss the model achieved. - just what it was updated using.</span>
+            <span class="c1"># TODO(@mjryande): maybe recalculate the losses with the new model</span>
+            <span class="c1">#   and save that, or something. Currently it shows the previous loss, not the</span>
+            <span class="c1">#   loss the model achieved. - just what it was updated using.</span>
 
-        <span class="n">current</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_raw</span><span class="p">)</span>
+            <span class="n">current</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_raw</span><span class="p">)</span>
 
-        <span class="k">match</span> <span class="n">training</span><span class="o">.</span><span class="n">selection_criterion</span><span class="p">:</span>
-            <span class="k">case</span> <span class="s2">"loss"</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">best_monitor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="n">best_monitor</span> <span class="o">=</span> <span class="n">current</span>
-                    <span class="n">best_model</span> <span class="o">=</span> <span class="n">model</span>
-                    <span class="n">best_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
-                    <span class="n">epochs_since_improvement</span> <span class="o">=</span> <span class="mi">0</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">current</span> <span class="o">&lt;</span> <span class="n">best_monitor</span><span class="p">:</span>
-                        <span class="n">improvement</span> <span class="o">=</span> <span class="p">(</span><span class="n">best_monitor</span> <span class="o">-</span> <span class="n">current</span><span class="p">)</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">best_monitor</span><span class="p">)</span>
+            <span class="k">match</span> <span class="n">training</span><span class="o">.</span><span class="n">selection_criterion</span><span class="p">:</span>
+                <span class="k">case</span> <span class="s2">"loss"</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">best_monitor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                         <span class="n">best_monitor</span> <span class="o">=</span> <span class="n">current</span>
-                        <span class="n">best_model</span> <span class="o">=</span> <span class="n">old_model</span>  <span class="c1"># model which achieved the loss (before update)</span>
+                        <span class="n">best_model</span> <span class="o">=</span> <span class="n">model</span>
                         <span class="n">best_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
-                        <span class="k">if</span> <span class="n">improvement</span> <span class="o">&gt;</span> <span class="n">training</span><span class="o">.</span><span class="n">rel_tolerance</span><span class="p">:</span>
-                            <span class="n">epochs_since_improvement</span> <span class="o">=</span> <span class="mi">0</span>
+                        <span class="n">epochs_since_improvement</span> <span class="o">=</span> <span class="mi">0</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">current</span> <span class="o">&lt;</span> <span class="n">best_monitor</span><span class="p">:</span>
+                            <span class="n">improvement</span> <span class="o">=</span> <span class="p">(</span><span class="n">best_monitor</span> <span class="o">-</span> <span class="n">current</span><span class="p">)</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">best_monitor</span><span class="p">)</span>
+                            <span class="n">best_monitor</span> <span class="o">=</span> <span class="n">current</span>
+                            <span class="n">best_model</span> <span class="o">=</span> <span class="n">old_model</span>  <span class="c1"># model which achieved the loss (before update)</span>
+                            <span class="n">best_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+                            <span class="k">if</span> <span class="n">improvement</span> <span class="o">&gt;</span> <span class="n">training</span><span class="o">.</span><span class="n">rel_tolerance</span><span class="p">:</span>
+                                <span class="n">epochs_since_improvement</span> <span class="o">=</span> <span class="mi">0</span>
+                            <span class="k">else</span><span class="p">:</span>
+                                <span class="n">epochs_since_improvement</span> <span class="o">+=</span> <span class="mi">1</span>
                         <span class="k">else</span><span class="p">:</span>
                             <span class="n">epochs_since_improvement</span> <span class="o">+=</span> <span class="mi">1</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">epochs_since_improvement</span> <span class="o">+=</span> <span class="mi">1</span>
 
-                    <span class="k">if</span> <span class="n">training</span><span class="o">.</span><span class="n">early_stopping</span> <span class="ow">and</span> <span class="n">epochs_since_improvement</span> <span class="o">&gt;=</span> <span class="n">training</span><span class="o">.</span><span class="n">patience</span><span class="p">:</span>
-                        <span class="n">last_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
-                        <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                            <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                                <span class="s2">"Early Stopping: Epoch </span><span class="si">%d</span><span class="se">\n</span><span class="s2">"</span>
-                                <span class="s2">"No Improvement greater than </span><span class="si">%.3f%%</span><span class="s2"> in </span><span class="si">%d</span><span class="s2"> epochs."</span><span class="p">,</span>
-                                <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                                <span class="n">training</span><span class="o">.</span><span class="n">rel_tolerance</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-                                <span class="n">training</span><span class="o">.</span><span class="n">patience</span><span class="p">,</span>
-                            <span class="p">)</span>
-                        <span class="k">break</span>
-            <span class="k">case</span> <span class="s2">"evaluate"</span><span class="p">:</span>
-                <span class="k">assert</span> <span class="n">evaluation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-                <span class="n">sel_key</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">metric_key</span>
-                <span class="k">if</span> <span class="n">sel_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">metric_direction</span><span class="p">:</span>
-                    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"metric_key </span><span class="si">{</span><span class="n">sel_key</span><span class="si">!r}</span><span class="s2"> is missing from evaluation.metric_direction."</span>
+                        <span class="k">if</span> <span class="p">(</span>
+                            <span class="n">training</span><span class="o">.</span><span class="n">early_stopping</span>
+                            <span class="ow">and</span> <span class="n">epochs_since_improvement</span> <span class="o">&gt;=</span> <span class="n">training</span><span class="o">.</span><span class="n">patience</span>
+                        <span class="p">):</span>
+                            <span class="n">last_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+                            <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                                <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                                    <span class="s2">"Early Stopping: Epoch </span><span class="si">%d</span><span class="se">\n</span><span class="s2">"</span>
+                                    <span class="s2">"No Improvement greater than </span><span class="si">%.3f%%</span><span class="s2"> in </span><span class="si">%d</span><span class="s2"> epochs."</span><span class="p">,</span>
+                                    <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+                                    <span class="n">training</span><span class="o">.</span><span class="n">rel_tolerance</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+                                    <span class="n">training</span><span class="o">.</span><span class="n">patience</span><span class="p">,</span>
+                                <span class="p">)</span>
+                            <span class="k">break</span>
+                <span class="k">case</span> <span class="s2">"evaluate"</span><span class="p">:</span>
+                    <span class="k">assert</span> <span class="n">evaluation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                    <span class="n">sel_key</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">metric_key</span>
+                    <span class="k">if</span> <span class="n">sel_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">metric_direction</span><span class="p">:</span>
+                        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"metric_key </span><span class="si">{</span><span class="n">sel_key</span><span class="si">!r}</span><span class="s2"> is missing from evaluation.metric_direction."</span>
+                        <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                    <span class="n">direction</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">metric_direction</span><span class="p">[</span><span class="n">sel_key</span><span class="p">]</span>
+                    <span class="n">higher_is_better</span> <span class="o">=</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">"maximize"</span>
+                    <span class="n">monitor</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">evaluation</span><span class="o">.</span><span class="n">evaluate_selection_metric</span><span class="p">(</span><span class="n">old_model</span><span class="p">))</span>
+
+                    <span class="k">if</span> <span class="n">best_monitor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="n">best_monitor</span> <span class="o">=</span> <span class="n">monitor</span>
+                        <span class="n">best_model</span> <span class="o">=</span> <span class="n">model</span>
+                        <span class="n">best_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+                        <span class="n">epochs_since_improvement</span> <span class="o">=</span> <span class="mi">0</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">higher_is_better</span><span class="p">:</span>
+                            <span class="n">improved</span> <span class="o">=</span> <span class="n">monitor</span> <span class="o">&gt;</span> <span class="n">best_monitor</span>
+                        <span class="k">else</span><span class="p">:</span>
+                            <span class="n">improved</span> <span class="o">=</span> <span class="n">monitor</span> <span class="o">&lt;</span> <span class="n">best_monitor</span>
+                        <span class="k">if</span> <span class="n">improved</span><span class="p">:</span>
+                            <span class="k">if</span> <span class="n">higher_is_better</span><span class="p">:</span>
+                                <span class="n">improvement</span> <span class="o">=</span> <span class="p">(</span><span class="n">monitor</span> <span class="o">-</span> <span class="n">best_monitor</span><span class="p">)</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">best_monitor</span><span class="p">)</span>
+                            <span class="k">else</span><span class="p">:</span>
+                                <span class="n">improvement</span> <span class="o">=</span> <span class="p">(</span><span class="n">best_monitor</span> <span class="o">-</span> <span class="n">monitor</span><span class="p">)</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">best_monitor</span><span class="p">)</span>
+                            <span class="n">best_monitor</span> <span class="o">=</span> <span class="n">monitor</span>
+                            <span class="n">best_model</span> <span class="o">=</span> <span class="n">old_model</span>
+                            <span class="n">best_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+                            <span class="k">if</span> <span class="n">improvement</span> <span class="o">&gt;</span> <span class="n">training</span><span class="o">.</span><span class="n">rel_tolerance</span><span class="p">:</span>
+                                <span class="n">epochs_since_improvement</span> <span class="o">=</span> <span class="mi">0</span>
+                            <span class="k">else</span><span class="p">:</span>
+                                <span class="n">epochs_since_improvement</span> <span class="o">+=</span> <span class="mi">1</span>
+                        <span class="k">else</span><span class="p">:</span>
+                            <span class="n">epochs_since_improvement</span> <span class="o">+=</span> <span class="mi">1</span>
+
+                        <span class="k">if</span> <span class="p">(</span>
+                            <span class="n">training</span><span class="o">.</span><span class="n">early_stopping</span>
+                            <span class="ow">and</span> <span class="n">epochs_since_improvement</span> <span class="o">&gt;=</span> <span class="n">training</span><span class="o">.</span><span class="n">patience</span>
+                        <span class="p">):</span>
+                            <span class="n">last_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+                            <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                                <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                                    <span class="s2">"Early Stopping: Epoch </span><span class="si">%d</span><span class="se">\n</span><span class="s2">"</span>
+                                    <span class="s2">"No Improvement greater than </span><span class="si">%.3f%%</span><span class="s2"> in </span><span class="si">%d</span><span class="s2"> epochs."</span><span class="p">,</span>
+                                    <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+                                    <span class="n">training</span><span class="o">.</span><span class="n">rel_tolerance</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+                                    <span class="n">training</span><span class="o">.</span><span class="n">patience</span><span class="p">,</span>
+                                <span class="p">)</span>
+                            <span class="k">break</span>
+
+            <span class="c1"># Keep per-epoch losses on device; materialize loss_dictionary after training.</span>
+            <span class="n">class_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">by_class</span><span class="p">)</span>
+            <span class="n">type_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">by_type</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
+                <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">verbosity</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">i</span> <span class="o">==</span> <span class="n">training</span><span class="o">.</span><span class="n">epochs</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span>
+            <span class="p">):</span>
+                <span class="n">labels</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span>
+                    <span class="n">geometry</span><span class="p">,</span>
+                    <span class="s2">"labels_type"</span> <span class="k">if</span> <span class="n">print_mode</span> <span class="o">==</span> <span class="s2">"type"</span> <span class="k">else</span> <span class="s2">"labels_class"</span><span class="p">,</span>
+                    <span class="nb">tuple</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_types</span> <span class="k">if</span> <span class="n">print_mode</span> <span class="o">==</span> <span class="s2">"type"</span> <span class="k">else</span> <span class="n">n_classes</span><span class="p">)),</span>
+                <span class="p">)</span>
+                <span class="n">values</span> <span class="o">=</span> <span class="n">by_type</span> <span class="k">if</span> <span class="n">print_mode</span> <span class="o">==</span> <span class="s2">"type"</span> <span class="k">else</span> <span class="n">by_class</span>
+                <span class="n">parts</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lbl</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">lbl</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="p">)</span>
+
+                <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                    <span class="s2">"Epoch: </span><span class="si">%d</span><span class="s2"> | weighted total: </span><span class="si">%.6e</span><span class="s2"> raw total: </span><span class="si">%.6e</span><span class="s2"> | </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+                    <span class="nb">float</span><span class="p">(</span><span class="n">loss_val</span><span class="p">),</span>
+                    <span class="nb">float</span><span class="p">(</span><span class="n">total_raw</span><span class="p">),</span>
+                    <span class="n">parts</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="c1"># Evaluation</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">evaluation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="ow">and</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">regularity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="ow">and</span> <span class="p">((</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">regularity</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">training</span><span class="o">.</span><span class="n">epochs</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span>
+            <span class="p">):</span>
+                <span class="n">evaluate_fn</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">evaluate</span>
+                <span class="k">if</span> <span class="n">evaluate_fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Evaluation.evaluate is not set."</span>
                     <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-                <span class="n">direction</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">metric_direction</span><span class="p">[</span><span class="n">sel_key</span><span class="p">]</span>
-                <span class="n">higher_is_better</span> <span class="o">=</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">"maximize"</span>
-                <span class="n">monitor</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">evaluation</span><span class="o">.</span><span class="n">evaluate_selection_metric</span><span class="p">(</span><span class="n">old_model</span><span class="p">))</span>
+                <span class="n">values</span> <span class="o">=</span> <span class="n">evaluate_fn</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
 
-                <span class="k">if</span> <span class="n">best_monitor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="n">best_monitor</span> <span class="o">=</span> <span class="n">monitor</span>
-                    <span class="n">best_model</span> <span class="o">=</span> <span class="n">model</span>
-                    <span class="n">best_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
-                    <span class="n">epochs_since_improvement</span> <span class="o">=</span> <span class="mi">0</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">higher_is_better</span><span class="p">:</span>
-                        <span class="n">improved</span> <span class="o">=</span> <span class="n">monitor</span> <span class="o">&gt;</span> <span class="n">best_monitor</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">improved</span> <span class="o">=</span> <span class="n">monitor</span> <span class="o">&lt;</span> <span class="n">best_monitor</span>
-                    <span class="k">if</span> <span class="n">improved</span><span class="p">:</span>
-                        <span class="k">if</span> <span class="n">higher_is_better</span><span class="p">:</span>
-                            <span class="n">improvement</span> <span class="o">=</span> <span class="p">(</span><span class="n">monitor</span> <span class="o">-</span> <span class="n">best_monitor</span><span class="p">)</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">best_monitor</span><span class="p">)</span>
-                        <span class="k">else</span><span class="p">:</span>
-                            <span class="n">improvement</span> <span class="o">=</span> <span class="p">(</span><span class="n">best_monitor</span> <span class="o">-</span> <span class="n">monitor</span><span class="p">)</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">best_monitor</span><span class="p">)</span>
-                        <span class="n">best_monitor</span> <span class="o">=</span> <span class="n">monitor</span>
-                        <span class="n">best_model</span> <span class="o">=</span> <span class="n">old_model</span>
-                        <span class="n">best_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
-                        <span class="k">if</span> <span class="n">improvement</span> <span class="o">&gt;</span> <span class="n">training</span><span class="o">.</span><span class="n">rel_tolerance</span><span class="p">:</span>
-                            <span class="n">epochs_since_improvement</span> <span class="o">=</span> <span class="mi">0</span>
-                        <span class="k">else</span><span class="p">:</span>
-                            <span class="n">epochs_since_improvement</span> <span class="o">+=</span> <span class="mi">1</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">epochs_since_improvement</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">dictionary</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">DICTIONARY</span>
+                <span class="k">if</span> <span class="n">dictionary</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Evaluation.DICTIONARY is not set."</span>
+                    <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
-                    <span class="k">if</span> <span class="n">training</span><span class="o">.</span><span class="n">early_stopping</span> <span class="ow">and</span> <span class="n">epochs_since_improvement</span> <span class="o">&gt;=</span> <span class="n">training</span><span class="o">.</span><span class="n">patience</span><span class="p">:</span>
-                        <span class="n">last_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
-                        <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                            <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                                <span class="s2">"Early Stopping: Epoch </span><span class="si">%d</span><span class="se">\n</span><span class="s2">"</span>
-                                <span class="s2">"No Improvement greater than </span><span class="si">%.3f%%</span><span class="s2"> in </span><span class="si">%d</span><span class="s2"> epochs."</span><span class="p">,</span>
-                                <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                                <span class="n">training</span><span class="o">.</span><span class="n">rel_tolerance</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-                                <span class="n">training</span><span class="o">.</span><span class="n">patience</span><span class="p">,</span>
-                            <span class="p">)</span>
-                        <span class="k">break</span>
+                <span class="n">geometry</span><span class="o">.</span><span class="n">evaluation_dictionary</span><span class="p">[</span><span class="s2">"Epochs"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">dictionary</span><span class="p">:</span>
+                    <span class="n">geometry</span><span class="o">.</span><span class="n">evaluation_dictionary</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">k</span><span class="p">]))</span>
 
-        <span class="c1"># Keep per-epoch losses on device; materialize loss_dictionary after training.</span>
-        <span class="n">class_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">by_class</span><span class="p">)</span>
-        <span class="n">type_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">by_type</span><span class="p">)</span>
+                <span class="n">log_every</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">verbosity</span>
+                <span class="k">if</span> <span class="p">(</span>
+                    <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                    <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">log_every</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span>
+                    <span class="ow">and</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">log_every</span> <span class="o">==</span> <span class="mi">0</span>
+                <span class="p">)</span> <span class="ow">or</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">[</span>
+                    <span class="mi">0</span><span class="p">,</span>
+                    <span class="n">training</span><span class="o">.</span><span class="n">epochs</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
+                <span class="p">]:</span>
+                    <span class="n">metrics</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">log_metrics</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+                    <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Epoch: </span><span class="si">%d</span><span class="s2"> | </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">metrics</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
-            <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">verbosity</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">i</span> <span class="o">==</span> <span class="n">training</span><span class="o">.</span><span class="n">epochs</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span>
-        <span class="p">):</span>
-            <span class="n">labels</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span>
-                <span class="n">geometry</span><span class="p">,</span>
-                <span class="s2">"labels_type"</span> <span class="k">if</span> <span class="n">print_mode</span> <span class="o">==</span> <span class="s2">"type"</span> <span class="k">else</span> <span class="s2">"labels_class"</span><span class="p">,</span>
-                <span class="nb">tuple</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_types</span> <span class="k">if</span> <span class="n">print_mode</span> <span class="o">==</span> <span class="s2">"type"</span> <span class="k">else</span> <span class="n">n_classes</span><span class="p">)),</span>
-            <span class="p">)</span>
-            <span class="n">values</span> <span class="o">=</span> <span class="n">by_type</span> <span class="k">if</span> <span class="n">print_mode</span> <span class="o">==</span> <span class="s2">"type"</span> <span class="k">else</span> <span class="n">by_class</span>
-            <span class="n">parts</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lbl</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">lbl</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+        <span class="n">last_epoch</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                <span class="s2">"Epoch: </span><span class="si">%d</span><span class="s2"> | weighted total: </span><span class="si">%.4e</span><span class="s2"> raw total: </span><span class="si">%.4e</span><span class="s2"> | </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-                <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                <span class="nb">float</span><span class="p">(</span><span class="n">loss_val</span><span class="p">),</span>
-                <span class="nb">float</span><span class="p">(</span><span class="n">total_raw</span><span class="p">),</span>
-                <span class="n">parts</span><span class="p">,</span>
+                <span class="s2">"Manual Stop at Epoch </span><span class="si">%d</span><span class="s2"> — Returning BEST MODEL from Epoch </span><span class="si">%d</span><span class="s2">."</span><span class="p">,</span>
+                <span class="n">last_epoch</span><span class="p">,</span>
+                <span class="n">best_epoch</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="c1"># Evaluation</span>
-        <span class="k">if</span> <span class="p">(</span>
-            <span class="n">evaluation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">regularity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="p">((</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">regularity</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">training</span><span class="o">.</span><span class="n">epochs</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span>
-        <span class="p">):</span>
-            <span class="n">evaluate_fn</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">evaluate</span>
-            <span class="k">if</span> <span class="n">evaluate_fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Evaluation.evaluate is not set."</span>
-                <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-            <span class="n">values</span> <span class="o">=</span> <span class="n">evaluate_fn</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
-
-            <span class="n">dictionary</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">DICTIONARY</span>
-            <span class="k">if</span> <span class="n">dictionary</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Evaluation.DICTIONARY is not set."</span>
-                <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-
-            <span class="n">geometry</span><span class="o">.</span><span class="n">evaluation_dictionary</span><span class="p">[</span><span class="s2">"Epochs"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">dictionary</span><span class="p">:</span>
-                <span class="n">geometry</span><span class="o">.</span><span class="n">evaluation_dictionary</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">k</span><span class="p">]))</span>
-
-            <span class="n">log_every</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">verbosity</span>
-            <span class="k">if</span> <span class="p">(</span>
-                <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">log_every</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">log_every</span> <span class="o">==</span> <span class="mi">0</span>
-            <span class="p">)</span> <span class="ow">or</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">[</span>
-                <span class="mi">0</span><span class="p">,</span>
-                <span class="n">training</span><span class="o">.</span><span class="n">epochs</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
-            <span class="p">]:</span>
-                <span class="n">metrics</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">log_metrics</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-                <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Epoch: </span><span class="si">%d</span><span class="s2"> | </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">metrics</span><span class="p">)</span>
-
     <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Saving Loss Dictionaries..."</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">class_rows</span><span class="p">:</span>
         <span class="n">class_mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">class_rows</span><span class="p">))</span>
         <span class="n">type_mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">type_rows</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">geometry</span><span class="o">.</span><span class="n">loss_dictionary</span><span class="p">[</span><span class="s2">"class"</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
-            <span class="n">geometry</span><span class="o">.</span><span class="n">loss_dictionary</span><span class="p">[</span><span class="s2">"class"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">class_mat</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+            <span class="n">prev</span> <span class="o">=</span> <span class="n">geometry</span><span class="o">.</span><span class="n">loss_dictionary</span><span class="p">[</span><span class="s2">"class"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span>
+            <span class="n">geometry</span><span class="o">.</span><span class="n">loss_dictionary</span><span class="p">[</span><span class="s2">"class"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">prev</span><span class="p">)</span> <span class="o">+</span> <span class="n">class_mat</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">geometry</span><span class="o">.</span><span class="n">loss_dictionary</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
-            <span class="n">geometry</span><span class="o">.</span><span class="n">loss_dictionary</span><span class="p">[</span><span class="s2">"type"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">type_mat</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+            <span class="n">prev</span> <span class="o">=</span> <span class="n">geometry</span><span class="o">.</span><span class="n">loss_dictionary</span><span class="p">[</span><span class="s2">"type"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span>
+            <span class="n">geometry</span><span class="o">.</span><span class="n">loss_dictionary</span><span class="p">[</span><span class="s2">"type"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">prev</span><span class="p">)</span> <span class="o">+</span> <span class="n">type_mat</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="c1"># Invalidate cached snapshot so final_loss() reflects the full series</span>
+        <span class="n">geometry</span><span class="o">.</span><span class="n">final_loss_dictionary</span> <span class="o">=</span> <span class="p">{}</span>
+
     <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Loss Dictionaries Saved."</span><span class="p">)</span>
 
-    <span class="c1"># Wrap-Up</span>
-    <span class="p">(</span><span class="n">loss_val</span><span class="p">,</span> <span class="p">(</span><span class="n">total_raw</span><span class="p">,</span> <span class="n">by_class</span><span class="p">,</span> <span class="n">by_type</span><span class="p">))</span> <span class="o">=</span> <span class="n">_loss</span><span class="p">(</span>
-        <span class="n">best_model</span><span class="p">,</span>
-        <span class="n">current_weights</span><span class="p">,</span>
-        <span class="kc">None</span><span class="p">,</span>
-        <span class="kc">None</span><span class="p">,</span>
-        <span class="kc">None</span><span class="p">,</span>
-    <span class="p">)</span>
+    <span class="c1"># Wrap-Up: full residual can OOM after a long run; never lose best_model.</span>
+    <span class="n">wrap_up_ok</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">loss_val</span><span class="p">,</span> <span class="p">(</span><span class="n">total_raw</span><span class="p">,</span> <span class="n">by_class</span><span class="p">,</span> <span class="n">by_type</span><span class="p">))</span> <span class="o">=</span> <span class="n">_loss</span><span class="p">(</span>
+            <span class="n">best_model</span><span class="p">,</span>
+            <span class="n">current_weights</span><span class="p">,</span>
+            <span class="kc">None</span><span class="p">,</span>
+            <span class="kc">None</span><span class="p">,</span>
+            <span class="kc">None</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">wrap_up_ok</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
+        <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"Wrap-up loss skipped (OOM/other); returning best model from epoch </span><span class="si">%d</span><span class="s2">."</span><span class="p">,</span>
+                <span class="n">best_epoch</span><span class="p">,</span>
+                <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">wrap_up_ok</span> <span class="ow">and</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">labels</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span>
             <span class="n">geometry</span><span class="p">,</span>
             <span class="s2">"labels_type"</span> <span class="k">if</span> <span class="n">print_mode</span> <span class="o">==</span> <span class="s2">"type"</span> <span class="k">else</span> <span class="s2">"labels_class"</span><span class="p">,</span>
@@ -3733,22 +3822,961 @@ is missing.</p>
                 <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
             <span class="n">values</span> <span class="o">=</span> <span class="n">evaluate_fn</span><span class="p">(</span><span class="n">best_model</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">metrics</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">log_metrics</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-                <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Final | </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">metrics</span><span class="p">)</span>
+            <span class="n">metrics</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">log_metrics</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+            <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Final | </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">metrics</span><span class="p">)</span>
 
+    <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"The Best Model at Epoch </span><span class="si">%d</span><span class="s2">"</span><span class="p">,</span> <span class="n">best_epoch</span><span class="p">)</span>
 
     <span class="n">geometry</span><span class="o">.</span><span class="n">best_epoch</span> <span class="o">+=</span> <span class="n">best_epoch</span>
     <span class="n">geometry</span><span class="o">.</span><span class="n">last_epoch</span> <span class="o">+=</span> <span class="n">last_epoch</span>
     <span class="n">geometry</span><span class="o">.</span><span class="n">loss_weights</span> <span class="o">=</span> <span class="n">current_weights</span>
-
     <span class="k">return</span> <span class="n">best_model</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
 
 </div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Adaptive loss weighting helpers for PINN-JAX training.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="pinnjax.train.adaptive_weights.AdaptiveLossWeights" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">AdaptiveLossWeights</span>
+
+
+<a href="#pinnjax.train.adaptive_weights.AdaptiveLossWeights" class="headerlink" title="Permanent link">#</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="equinox.Module">Module</span></code></p>
+
+
+
+        <p>Gradient-based adaptive weighting over losses.</p>
+<p>Implements the method by Wang et al. for adaptively weighting losses
+during PINN training. Each update uses the gradient norm of every loss
+term. When any loss is above <code>1e-18</code>, the proposal for an active term
+is the sum of the finite active gradient norms divided by that term's
+gradient norm, clipped to <code>[0, 10000]</code>. An inactive term is proposed
+as <code>1</code>. Stored weights then move toward the proposal by exponential
+smoothing with <code>alpha</code>. When every loss is at or below <code>1e-18</code>, the
+stored weights stay as they are.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="pinnjax.train.adaptive_weights.AdaptiveLossWeights.weights">weights</span></code></td>
+            <td>
+                  <code><span title="jax.numpy.ndarray">ndarray</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Current coefficients, one per class or type. Initialized to
+ones.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="pinnjax.train.adaptive_weights.AdaptiveLossWeights.mode">mode</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"class"</code> or <code>"type"</code>. Chooses which loss vector is
+weighted.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="pinnjax.train.adaptive_weights.AdaptiveLossWeights.alpha">alpha</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Exponential smoothing factor. The update is
+<code>alpha * old + (1 - alpha) * proposal</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="pinnjax.train.adaptive_weights.AdaptiveLossWeights.verbosity">verbosity</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether each update is written to the log.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>pinnjax/train/adaptive_weights.py</code></summary>
+                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">147</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">AdaptiveLossWeights</span><span class="p">(</span><span class="n">eqx</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Gradient-based adaptive weighting over losses.</span>
+
+<span class="sd">    Implements the method by Wang et al. for adaptively weighting losses</span>
+<span class="sd">    during PINN training. Each update uses the gradient norm of every loss</span>
+<span class="sd">    term. When any loss is above ``1e-18``, the proposal for an active term</span>
+<span class="sd">    is the sum of the finite active gradient norms divided by that term's</span>
+<span class="sd">    gradient norm, clipped to ``[0, 10000]``. An inactive term is proposed</span>
+<span class="sd">    as ``1``. Stored weights then move toward the proposal by exponential</span>
+<span class="sd">    smoothing with ``alpha``. When every loss is at or below ``1e-18``, the</span>
+<span class="sd">    stored weights stay as they are.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        weights: Current coefficients, one per class or type. Initialized to</span>
+<span class="sd">            ones.</span>
+<span class="sd">        mode: ``"class"`` or ``"type"``. Chooses which loss vector is</span>
+<span class="sd">            weighted.</span>
+<span class="sd">        alpha: Exponential smoothing factor. The update is</span>
+<span class="sd">            ``alpha * old + (1 - alpha) * proposal``.</span>
+<span class="sd">        verbosity: Whether each update is written to the log.</span>
+
+<span class="sd">    """</span>
+
+    <span class="n">weights</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">eqx</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">static</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># 'class' or 'type'</span>
+    <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">eqx</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">static</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">verbosity</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">eqx</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">static</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">n_classes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">verbosity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize an AdaptiveLossWeights instance.</span>
+
+<span class="sd">        Weights start at one, with dtype from ``pinnjax.config.get_dtype``.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            n_classes: Number of classes or types to compute weights for.</span>
+<span class="sd">            mode: ``"class"`` or ``"type"``, selecting which loss vector to</span>
+<span class="sd">                use.</span>
+<span class="sd">            alpha: Exponential smoothing factor for updating weights.</span>
+<span class="sd">            verbosity: Optional verbosity flag. Enables logging if not</span>
+<span class="sd">                ``None``.</span>
+
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">=</span> <span class="n">alpha</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">mode</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n_classes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get_dtype</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">=</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_weights</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">:</span> <span class="n">NeuralNetwork</span><span class="p">,</span>
+        <span class="n">geometry</span><span class="p">:</span> <span class="n">ComplexShape</span><span class="p">,</span>
+        <span class="n">scale</span><span class="p">:</span> <span class="n">Array</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">samples_list_override</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sample_indices_override</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sample_targets_override</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">microbatch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">gradient_checkpoint</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AdaptiveLossWeights</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Update the adaptive weights based on gradient norms of each loss.</span>
+
+<span class="sd">        Uses one forward evaluation of the loss vector and ``eqx.filter_vjp``</span>
+<span class="sd">        pullbacks (one per loss term) instead of independent full-graph</span>
+<span class="sd">        ``jax.grad`` calls.</span>
+
+<span class="sd">        When mini-batch training is active, pass the same sample, index, and</span>
+<span class="sd">        target overrides used by the training step so weight norms match the</span>
+<span class="sd">        batched collocation set. ``scale`` defaults to ones with the same</span>
+<span class="sd">        length as ``weights``.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            model: [`NeuralNetwork`][pinnjax.model.base.NeuralNetwork] to differentiate.</span>
+<span class="sd">            geometry: [`ComplexShape`][pinnjax.geometry.complex.ComplexShape] whose residuals</span>
+<span class="sd">                supply the loss vector.</span>
+<span class="sd">            scale: Optional array applied to the loss vector before the</span>
+<span class="sd">                gradient norms. ``None`` uses ones.</span>
+<span class="sd">            samples_list_override: Optional per-shape mini-batch samples.</span>
+<span class="sd">                ``None`` uses each shape's samples.</span>
+<span class="sd">            sample_indices_override: Optional per-shape row indices. An entry</span>
+<span class="sd">                may be ``None``.</span>
+<span class="sd">            sample_targets_override: Optional per-shape targets for data</span>
+<span class="sd">                residuals. An entry may be ``None``.</span>
+<span class="sd">            microbatch_size: Rows evaluated at once inside each residual, or</span>
+<span class="sd">                ``None`` to evaluate the term in one pass.</span>
+<span class="sd">            gradient_checkpoint: Checkpoint the forward pass inside the VJP.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            AdaptiveLossWeights: Updated object with new weights.</span>
+
+<span class="sd">        """</span>
+        <span class="n">n_losses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">scale</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n_losses</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get_dtype</span><span class="p">())</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">scale</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get_dtype</span><span class="p">())</span>
+
+        <span class="n">so</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">samples_list_override</span><span class="p">)</span> <span class="k">if</span> <span class="n">samples_list_override</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">io</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">sample_indices_override</span><span class="p">)</span> <span class="k">if</span> <span class="n">sample_indices_override</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">to</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">sample_targets_override</span><span class="p">)</span> <span class="k">if</span> <span class="n">sample_targets_override</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+
+        <span class="n">updated_w</span> <span class="o">=</span> <span class="n">_adaptive_weight_kernel</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span>
+            <span class="n">model</span><span class="p">,</span>
+            <span class="n">geometry</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span>
+            <span class="n">scale</span><span class="p">,</span>
+            <span class="n">so</span><span class="p">,</span>
+            <span class="n">io</span><span class="p">,</span>
+            <span class="n">to</span><span class="p">,</span>
+            <span class="n">microbatch_size</span><span class="p">,</span>
+            <span class="n">gradient_checkpoint</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span><span class="p">:</span>
+            <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"Updated </span><span class="si">%s</span><span class="s2"> Weights: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+                <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">updated_w</span><span class="p">]),</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">eqx</span><span class="o">.</span><span class="n">tree_at</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">updated_w</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pinnjax.train.adaptive_weights.AdaptiveLossWeights.__init__" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">__init__</span>
+
+
+<a href="#pinnjax.train.adaptive_weights.AdaptiveLossWeights.__init__" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">__init__</span><span class="p">(</span>
+    <span class="n">n_classes</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span>
+    <span class="n">mode</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">alpha</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">verbosity</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Initialize an AdaptiveLossWeights instance.</p>
+<p>Weights start at one, with dtype from <code>pinnjax.config.get_dtype</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>n_classes</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of classes or types to compute weights for.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mode</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"class"</code> or <code>"type"</code>, selecting which loss vector to
+use.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>alpha</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Exponential smoothing factor for updating weights.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.9</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>verbosity</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional verbosity flag. Enables logging if not
+<code>None</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pinnjax/train/adaptive_weights.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">n_classes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">mode</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">verbosity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Initialize an AdaptiveLossWeights instance.</span>
+
+<span class="sd">    Weights start at one, with dtype from ``pinnjax.config.get_dtype``.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        n_classes: Number of classes or types to compute weights for.</span>
+<span class="sd">        mode: ``"class"`` or ``"type"``, selecting which loss vector to</span>
+<span class="sd">            use.</span>
+<span class="sd">        alpha: Exponential smoothing factor for updating weights.</span>
+<span class="sd">        verbosity: Optional verbosity flag. Enables logging if not</span>
+<span class="sd">            ``None``.</span>
+
+<span class="sd">    """</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">=</span> <span class="n">alpha</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">mode</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n_classes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get_dtype</span><span class="p">())</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">=</span> <span class="n">verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pinnjax.train.adaptive_weights.AdaptiveLossWeights.update_weights" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">update_weights</span>
+
+
+<a href="#pinnjax.train.adaptive_weights.AdaptiveLossWeights.update_weights" class="headerlink" title="Permanent link">#</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">update_weights</span><span class="p">(</span>
+    <span class="n">model</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            NeuralNetwork (pinnjax.model.base.NeuralNetwork)" href="../model/networks/#pinnjax.model.base.NeuralNetwork">NeuralNetwork</a></span><span class="p">,</span>
+    <span class="n">geometry</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ComplexShape (pinnjax.geometry.complex.ComplexShape)" href="../geometry/composites/#pinnjax.geometry.complex.ComplexShape">ComplexShape</a></span><span class="p">,</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n"><span title="jax.Array">Array</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">samples_list_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="jax.Array">Array</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">sample_indices_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="jax.Array">Array</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">sample_targets_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="jax.Array">Array</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">microbatch_size</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">gradient_checkpoint</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            AdaptiveLossWeights (pinnjax.train.adaptive_weights.AdaptiveLossWeights)" href="#pinnjax.train.adaptive_weights.AdaptiveLossWeights">AdaptiveLossWeights</a></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Update the adaptive weights based on gradient norms of each loss.</p>
+<p>Uses one forward evaluation of the loss vector and <code>eqx.filter_vjp</code>
+pullbacks (one per loss term) instead of independent full-graph
+<code>jax.grad</code> calls.</p>
+<p>When mini-batch training is active, pass the same sample, index, and
+target overrides used by the training step so weight norms match the
+batched collocation set. <code>scale</code> defaults to ones with the same
+length as <code>weights</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>model</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            NeuralNetwork (pinnjax.model.base.NeuralNetwork)" href="../model/networks/#pinnjax.model.base.NeuralNetwork">NeuralNetwork</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><a class="autorefs autorefs-internal" title="            NeuralNetwork" href="../model/networks/#pinnjax.model.base.NeuralNetwork"><code>NeuralNetwork</code></a> to differentiate.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>geometry</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            ComplexShape (pinnjax.geometry.complex.ComplexShape)" href="../geometry/composites/#pinnjax.geometry.complex.ComplexShape">ComplexShape</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><a class="autorefs autorefs-internal" title="            ComplexShape" href="../geometry/composites/#pinnjax.geometry.complex.ComplexShape"><code>ComplexShape</code></a> whose residuals
+supply the loss vector.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>scale</code>
+            </td>
+            <td>
+                  <code><span title="jax.Array">Array</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional array applied to the loss vector before the
+gradient norms. <code>None</code> uses ones.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>samples_list_override</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="jax.Array">Array</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional per-shape mini-batch samples.
+<code>None</code> uses each shape's samples.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sample_indices_override</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="jax.Array">Array</span> | None] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional per-shape row indices. An entry
+may be <code>None</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sample_targets_override</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="jax.Array">Array</span> | None] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional per-shape targets for data
+residuals. An entry may be <code>None</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>microbatch_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Rows evaluated at once inside each residual, or
+<code>None</code> to evaluate the term in one pass.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gradient_checkpoint</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Checkpoint the forward pass inside the VJP.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>AdaptiveLossWeights</code></td>            <td>
+                  <code><a class="autorefs autorefs-internal" title="            AdaptiveLossWeights (pinnjax.train.adaptive_weights.AdaptiveLossWeights)" href="#pinnjax.train.adaptive_weights.AdaptiveLossWeights">AdaptiveLossWeights</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Updated object with new weights.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pinnjax/train/adaptive_weights.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">update_weights</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">model</span><span class="p">:</span> <span class="n">NeuralNetwork</span><span class="p">,</span>
+    <span class="n">geometry</span><span class="p">:</span> <span class="n">ComplexShape</span><span class="p">,</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">Array</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">samples_list_override</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">sample_indices_override</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">sample_targets_override</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">microbatch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">gradient_checkpoint</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AdaptiveLossWeights</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Update the adaptive weights based on gradient norms of each loss.</span>
+
+<span class="sd">    Uses one forward evaluation of the loss vector and ``eqx.filter_vjp``</span>
+<span class="sd">    pullbacks (one per loss term) instead of independent full-graph</span>
+<span class="sd">    ``jax.grad`` calls.</span>
+
+<span class="sd">    When mini-batch training is active, pass the same sample, index, and</span>
+<span class="sd">    target overrides used by the training step so weight norms match the</span>
+<span class="sd">    batched collocation set. ``scale`` defaults to ones with the same</span>
+<span class="sd">    length as ``weights``.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        model: [`NeuralNetwork`][pinnjax.model.base.NeuralNetwork] to differentiate.</span>
+<span class="sd">        geometry: [`ComplexShape`][pinnjax.geometry.complex.ComplexShape] whose residuals</span>
+<span class="sd">            supply the loss vector.</span>
+<span class="sd">        scale: Optional array applied to the loss vector before the</span>
+<span class="sd">            gradient norms. ``None`` uses ones.</span>
+<span class="sd">        samples_list_override: Optional per-shape mini-batch samples.</span>
+<span class="sd">            ``None`` uses each shape's samples.</span>
+<span class="sd">        sample_indices_override: Optional per-shape row indices. An entry</span>
+<span class="sd">            may be ``None``.</span>
+<span class="sd">        sample_targets_override: Optional per-shape targets for data</span>
+<span class="sd">            residuals. An entry may be ``None``.</span>
+<span class="sd">        microbatch_size: Rows evaluated at once inside each residual, or</span>
+<span class="sd">            ``None`` to evaluate the term in one pass.</span>
+<span class="sd">        gradient_checkpoint: Checkpoint the forward pass inside the VJP.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        AdaptiveLossWeights: Updated object with new weights.</span>
+
+<span class="sd">    """</span>
+    <span class="n">n_losses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n_losses</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get_dtype</span><span class="p">())</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get_dtype</span><span class="p">())</span>
+
+    <span class="n">so</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">samples_list_override</span><span class="p">)</span> <span class="k">if</span> <span class="n">samples_list_override</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">io</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">sample_indices_override</span><span class="p">)</span> <span class="k">if</span> <span class="n">sample_indices_override</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">to</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">sample_targets_override</span><span class="p">)</span> <span class="k">if</span> <span class="n">sample_targets_override</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="n">updated_w</span> <span class="o">=</span> <span class="n">_adaptive_weight_kernel</span><span class="p">(</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">,</span>
+        <span class="n">geometry</span><span class="p">,</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span>
+        <span class="n">scale</span><span class="p">,</span>
+        <span class="n">so</span><span class="p">,</span>
+        <span class="n">io</span><span class="p">,</span>
+        <span class="n">to</span><span class="p">,</span>
+        <span class="n">microbatch_size</span><span class="p">,</span>
+        <span class="n">gradient_checkpoint</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span><span class="p">:</span>
+        <span class="n">config</span><span class="o">.</span><span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"Updated </span><span class="si">%s</span><span class="s2"> Weights: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+            <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">updated_w</span><span class="p">]),</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">eqx</span><span class="o">.</span><span class="n">tree_at</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">updated_w</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
 
 
 

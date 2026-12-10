@@ -364,8 +364,6 @@
       
         
       
-        
-      
     
     
     
@@ -570,17 +568,15 @@ Unfortunately, at the moment, some features are exclusive to one or the other. <
 * <code>draw</code> plots the object, with an optional parameter to include the normal vector. Since every domain is different it's not expected the output is publication ready, however, it is useful for determining correct orientation. </p>
 <p>All <code>Shape</code> methods are used in the standard OOP format, for example, using <code>draw</code>:</p>
 <div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pinnjax</span>
-<span class="n">shape</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">origin</span><span class="o">=...</span><span class="p">,</span> 
-                <span class="n">edge1</span><span class="o">=...</span><span class="p">,</span> 
-                <span class="n">edge2</span><span class="o">=...</span><span class="p">,</span> 
-                <span class="n">edge3</span><span class="o">=...</span>
-            <span class="p">)</span>
+
+<span class="n">shape</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">origin</span><span class="o">=...</span><span class="p">,</span> <span class="n">edge1</span><span class="o">=...</span><span class="p">,</span> <span class="n">edge2</span><span class="o">=...</span><span class="p">,</span> <span class="n">edge3</span><span class="o">=...</span><span class="p">)</span>
 
 <span class="n">shape</span><span class="o">.</span><span class="n">draw</span><span class="p">()</span>
 </code></pre></div>
 <p>The <code>Shape</code> has a few additional methods, but they will be mentioned in the following sections as they become relevant. </p>
 <p>Note: Currently, the best way to access all features when using primitive shapes (<code>Triangle</code>, <code>Rectangle</code>, <code>Box</code>) alone is to pack them into a <code>ComplexShape</code>, i.e.,</p>
 <div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pinnjax</span>
+
 <span class="n">time</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span>
 <span class="n">domain</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Domain</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="nb">max</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">)</span>
 
@@ -608,6 +604,7 @@ To define a new <code>Residual</code> simply create a new <code>Residual</code> 
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">jax</span><span class="w"> </span><span class="kn">import</span> <span class="n">Array</span>
 
+
 <span class="k">class</span><span class="w"> </span><span class="nc">MyDirchlet</span><span class="p">(</span><span class="n">pinnjax</span><span class="o">.</span><span class="n">BoundaryCondition</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">boundary_value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
@@ -617,6 +614,7 @@ To define a new <code>Residual</code> simply create a new <code>Residual</code> 
         <span class="k">def</span><span class="w"> </span><span class="nf">residual</span><span class="p">(</span><span class="n">u</span><span class="p">):</span>
             <span class="n">T</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">T</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">T</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundary_value</span>
+
         <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="n">residual</span><span class="p">)(</span><span class="n">points</span><span class="p">))</span>
 </code></pre></div>
 <p>The <code>BoundaryCondition</code> parent class defines the <code>__call__</code> function, so:
@@ -645,8 +643,9 @@ To create a path, this first requires the creation of a <code>LinearPathConfig</
 Naturally, this only works for axis-aligned OBBs at the moment since it requires a <code>Domain</code> object.
 Also, using the <code>Domain</code> object, <code>draw(:Domain)</code> can be called on the <code>Path</code> object to display a quick plot of the path for verification purposes.</p>
 <p><div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pinnjax</span>
+
 <span class="n">time</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span>  <span class="c1"># (min, max, time_step) [s, s, s]</span>
-<span class="n">domain</span> <span class="o">=</span>  <span class="n">pinnjax</span><span class="o">.</span><span class="n">Domain</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="nb">max</span><span class="o">=</span><span class="p">(</span><span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.006</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">),</span> <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">)</span>
+<span class="n">domain</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Domain</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="nb">max</span><span class="o">=</span><span class="p">(</span><span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.006</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">),</span> <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">)</span>
 
 <span class="n">path_config</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">LinearPathConfig</span><span class="p">(</span><span class="n">speed</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">initial</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">))</span>
 <span class="n">path</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">create_path</span><span class="p">(</span><span class="n">path_config</span><span class="p">)</span>
@@ -671,13 +670,12 @@ The <code>Grid</code> object generates a uniform mesh based on a number of input
 <p>For <code>LineGrid</code> and <code>RectangularGrid2D</code> the user can provide a <code>fixed_coordinates</code> <em>dict</em>, which denotes which dimensional axis should constant and what value it should be constant for. 
 For example:</p>
 <p><div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pinnjax</span>
+
 <span class="n">time</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span>  <span class="c1"># (min, max, time_step) [s, s, s]</span>
 <span class="n">domain</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Domain</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Domain</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="nb">max</span><span class="o">=</span><span class="p">(</span><span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.006</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">),</span> <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">)</span>
 
 <span class="n">grid</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">RectangularGrid2D</span><span class="p">(</span>
-    <span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span>
-    <span class="n">fixed_coordinates</span><span class="o">=</span><span class="p">{</span><span class="s1">'z'</span><span class="p">:</span> <span class="n">updated_model</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="mi">2</span><span class="p">]},</span>
-    <span class="n">num_points</span><span class="o">=</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span> <span class="n">fixed_coordinates</span><span class="o">=</span><span class="p">{</span><span class="s2">"z"</span><span class="p">:</span> <span class="n">updated_model</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="mi">2</span><span class="p">]},</span> <span class="n">num_points</span><span class="o">=</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
 where the 3D domain would be sliced along the z-axis at z=0.003.</p>
@@ -687,10 +685,10 @@ where the 3D domain would be sliced along the z-axis at z=0.003.</p>
 * <code>prediction_evolution</code>: predict a large number of times if the <code>Grid</code> was constructed including time constraints.</p>
 <div class="language-python highlight"><pre><span></span><code><span class="n">grid</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">RectangularGrid2D</span><span class="p">(</span>
     <span class="n">domain</span><span class="o">=</span><span class="n">updated_model</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span>
-    <span class="n">fixed_coordinates</span><span class="o">=</span><span class="p">{</span><span class="s1">'z'</span><span class="p">:</span> <span class="n">updated_model</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="mi">2</span><span class="p">]},</span>
+    <span class="n">fixed_coordinates</span><span class="o">=</span><span class="p">{</span><span class="s2">"z"</span><span class="p">:</span> <span class="n">updated_model</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="mi">2</span><span class="p">]},</span>
     <span class="n">num_points</span><span class="o">=</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
     <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="n">domain</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">min</span><span class="p">,</span> <span class="n">domain</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">max</span><span class="p">),</span>
-    <span class="n">num_times</span><span class="o">=</span><span class="mi">105</span>
+    <span class="n">num_times</span><span class="o">=</span><span class="mi">105</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <h3 id="8-plotting">8. Plotting<a class="headerlink" href="#8-plotting" title="Permanent link">#</a></h3>
@@ -718,13 +716,12 @@ A JIT decorated function shouldn't have JIT decorated internal functions.</p>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pinnjax</span>
 
-<span class="n">pinnjax</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">setup_clean_errors</span><span class="p">()</span>  <span class="c1"># not-necessary, but clears the traceback for input related errors. </span>
+<span class="n">pinnjax</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">setup_clean_errors</span><span class="p">()</span>  <span class="c1"># not-necessary, but clears the traceback for input related errors.</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="c1"># Define Time &amp; Domain </span>
+    <span class="c1"># Define Time &amp; Domain</span>
     <span class="n">time</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span>  <span class="c1"># (min, max, time_step) [s, s, s]</span>
-    <span class="n">domain</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Domain</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Domain</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="nb">max</span><span class="o">=</span><span class="p">(</span><span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.006</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">),</span>
-                                            <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">)</span>
+    <span class="n">domain</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Domain</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Domain</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="nb">max</span><span class="o">=</span><span class="p">(</span><span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.006</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">),</span> <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">)</span>
 
     <span class="c1"># Define Problem Specific Objects</span>
     <span class="n">goldak</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Goldak</span><span class="p">(</span>
@@ -764,7 +761,7 @@ A JIT decorated function shouldn't have JIT decorated internal functions.</p>
     <span class="c1"># src.Activation(:Callable, :*args,: **kwargs)</span>
     <span class="n">activation</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Activation</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">gelu</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"approximate"</span><span class="p">:</span> <span class="kc">False</span><span class="p">})</span>
 
-    <span class="c1"># build a Feed-Forward Neural Network with the previously defined parameters. </span>
+    <span class="c1"># build a Feed-Forward Neural Network with the previously defined parameters.</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">FNN</span><span class="p">(</span>
         <span class="n">subkey</span><span class="p">,</span>
         <span class="n">topology</span><span class="p">,</span>
@@ -774,12 +771,13 @@ A JIT decorated function shouldn't have JIT decorated internal functions.</p>
     <span class="p">)</span>
 
     <span class="c1"># configure the linear path</span>
-    <span class="n">path_config</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">LinearPathConfig</span><span class="p">(</span><span class="n">speed</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-                                           <span class="n">initial</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">))</span>
-    <span class="c1"># create given path </span>
+    <span class="n">path_config</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">LinearPathConfig</span><span class="p">(</span>
+        <span class="n">speed</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">initial</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="c1"># create given path</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">create_path</span><span class="p">(</span><span class="n">path_config</span><span class="p">)</span>
 
-    <span class="c1"># ensure that the path remains within the domain for all time-steps. </span>
+    <span class="c1"># ensure that the path remains within the domain for all time-steps.</span>
     <span class="c1"># if a path doesn't remain in the domain, the model will generally fail to train.</span>
     <span class="n">path</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">domain</span><span class="p">)</span>
 
@@ -795,7 +793,7 @@ A JIT decorated function shouldn't have JIT decorated internal functions.</p>
 
     <span class="c1"># convert the domain to an obb (origin, edge1, edge2, edge3)</span>
     <span class="n">obb</span> <span class="o">=</span> <span class="n">domain</span><span class="o">.</span><span class="n">to_obb</span><span class="p">()</span>
-    <span class="c1"># build a ComplexShape (BoundedBox) using the OBB. </span>
+    <span class="c1"># build a ComplexShape (BoundedBox) using the OBB.</span>
     <span class="n">geometry</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">BoundedBox</span><span class="p">(</span><span class="o">*</span><span class="n">obb</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">)</span>
 
     <span class="c1"># bounded_box order : ['interior', '+x', '-x', '+y', '-y', '+z', '-z']</span>
@@ -810,16 +808,14 @@ A JIT decorated function shouldn't have JIT decorated internal functions.</p>
     <span class="n">geometry</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">sampling_method</span><span class="p">,</span> <span class="n">resolutions</span><span class="p">)</span>
 
     <span class="c1"># define training parameters</span>
-    <span class="n">scheduler</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">exponential_decay</span><span class="p">(</span>
-        <span class="n">init_value</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">,</span> <span class="n">transition_steps</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">decay_rate</span><span class="o">=</span><span class="mf">0.96</span>
-    <span class="p">)</span>
+    <span class="n">scheduler</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">exponential_decay</span><span class="p">(</span><span class="n">init_value</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">,</span> <span class="n">transition_steps</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">decay_rate</span><span class="o">=</span><span class="mf">0.96</span><span class="p">)</span>
 
     <span class="c1"># build the Optimizer object containing the callable, *args, and **kwargs.</span>
     <span class="n">optimizer</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Optimizer</span><span class="p">(</span>
         <span class="n">optax</span><span class="o">.</span><span class="n">adam</span><span class="p">,</span>
         <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"learning_rate"</span><span class="p">:</span> <span class="n">scheduler</span><span class="p">,</span> <span class="s2">"b1"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span> <span class="s2">"b2"</span><span class="p">:</span> <span class="mf">0.999</span><span class="p">,</span> <span class="s2">"eps"</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">},</span>
     <span class="p">)</span>
-    <span class="c1"># build the training parameters object. </span>
+    <span class="c1"># build the training parameters object.</span>
     <span class="n">training</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Training</span><span class="p">(</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 
     <span class="c1"># train the model and return the trained model.</span>
@@ -828,16 +824,16 @@ A JIT decorated function shouldn't have JIT decorated internal functions.</p>
     <span class="c1"># build a grid for proper prediction. (rectangular 2D grid w/ time-dependency)</span>
     <span class="n">grid</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">RectangularGrid2D</span><span class="p">(</span>
         <span class="n">domain</span><span class="o">=</span><span class="n">updated_model</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span>
-        <span class="n">fixed_coordinates</span><span class="o">=</span><span class="p">{</span><span class="s1">'z'</span><span class="p">:</span> <span class="n">updated_model</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="mi">2</span><span class="p">]},</span>
+        <span class="n">fixed_coordinates</span><span class="o">=</span><span class="p">{</span><span class="s2">"z"</span><span class="p">:</span> <span class="n">updated_model</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="mi">2</span><span class="p">]},</span>
         <span class="n">num_points</span><span class="o">=</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
         <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="n">domain</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">min</span><span class="p">,</span> <span class="n">domain</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">max</span><span class="p">),</span>
-        <span class="n">num_times</span><span class="o">=</span><span class="mi">105</span>
+        <span class="n">num_times</span><span class="o">=</span><span class="mi">105</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># predict a single time step (1.5s)</span>
     <span class="n">prediction</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">updated_model</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)</span>
 
-    <span class="c1"># predict all time-steps as defined in the Grid. </span>
+    <span class="c1"># predict all time-steps as defined in the Grid.</span>
     <span class="n">predictions</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">predict_evolution</span><span class="p">(</span><span class="n">updated_model</span><span class="p">,</span> <span class="n">grid</span><span class="p">)</span>
 
     <span class="c1"># plot the single time-step.</span>

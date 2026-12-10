@@ -375,8 +375,6 @@
       
         
       
-        
-      
     
     
     
@@ -2615,9 +2613,7 @@ or <code>error_type</code> is not one of the three names.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pinnjax/plot/comparison.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 37</span>
-<span class="normal"> 38</span>
-<span class="normal"> 39</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 39</span>
 <span class="normal"> 40</span>
 <span class="normal"> 41</span>
 <span class="normal"> 42</span>
@@ -2865,7 +2861,11 @@ or <code>error_type</code> is not one of the three names.</p>
 <span class="normal">284</span>
 <span class="normal">285</span>
 <span class="normal">286</span>
-<span class="normal">287</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_comparison</span><span class="p">(</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_comparison</span><span class="p">(</span>
     <span class="n">prediction</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">truth</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">grid</span><span class="p">:</span> <span class="n">SpatialGrid</span><span class="p">,</span>
@@ -3013,8 +3013,12 @@ or <code>error_type</code> is not one of the three names.</p>
         <span class="k">if</span> <span class="n">title</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">fig_size</span> <span class="o">=</span> <span class="p">(</span><span class="n">fig_size</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">fig_size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.3</span><span class="p">)</span>
 
+        <span class="n">cax</span> <span class="o">=</span> <span class="n">cbar_ax</span>
         <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="n">fig_size</span><span class="p">,</span> <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">add_colorbar</span> <span class="ow">and</span> <span class="n">cbar_ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span><span class="p">,</span> <span class="n">cax</span> <span class="o">=</span> <span class="n">_subplots_with_cbar</span><span class="p">(</span><span class="n">fig_size</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="n">fig_size</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"none"</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">fig</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">figure</span>
 
@@ -3029,16 +3033,14 @@ or <code>error_type</code> is not one of the three names.</p>
 
         <span class="n">cbar</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">add_colorbar</span><span class="p">:</span>
-            <span class="n">cbar</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
+            <span class="n">cbar</span> <span class="o">=</span> <span class="n">_add_field_colorbar</span><span class="p">(</span>
+                <span class="n">fig</span><span class="p">,</span>  <span class="c1"># ty: ignore[invalid-argument-type]</span>
                 <span class="n">im</span><span class="p">,</span>
-                <span class="n">cax</span><span class="o">=</span><span class="n">cbar_ax</span><span class="p">,</span>
+                <span class="n">ax</span><span class="p">,</span>
                 <span class="n">label</span><span class="o">=</span><span class="n">cbar_label</span><span class="p">,</span>
-                <span class="n">orientation</span><span class="o">=</span><span class="s2">"horizontal"</span><span class="p">,</span>
-                <span class="n">pad</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span>
-                <span class="n">fraction</span><span class="o">=</span><span class="mf">0.24</span><span class="p">,</span>
-                <span class="n">ticks</span><span class="o">=</span><span class="n">ticks</span><span class="p">,</span>
+                <span class="n">ticks</span><span class="o">=</span><span class="n">ticks</span><span class="p">,</span>  <span class="c1"># ty: ignore[invalid-argument-type]</span>
+                <span class="n">cax</span><span class="o">=</span><span class="n">cax</span><span class="p">,</span>
             <span class="p">)</span>
-            <span class="n">cbar</span><span class="o">.</span><span class="n">set_ticks</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">tick</span><span class="p">)</span> <span class="k">for</span> <span class="n">tick</span> <span class="ow">in</span> <span class="n">ticks</span><span class="p">])</span>
 
         <span class="n">x_label</span> <span class="o">=</span> <span class="n">x_label</span> <span class="ow">or</span> <span class="n">IDX_TO_AXIS</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="s2">" [m]"</span>
         <span class="n">y_label</span> <span class="o">=</span> <span class="n">y_label</span> <span class="ow">or</span> <span class="n">IDX_TO_AXIS</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">+</span> <span class="s2">" [m]"</span>
@@ -3566,11 +3568,7 @@ do not match the grid.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pinnjax/plot/comparison.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">294</span>
 <span class="normal">295</span>
 <span class="normal">296</span>
 <span class="normal">297</span>
@@ -3801,7 +3799,16 @@ do not match the grid.</p>
 <span class="normal">522</span>
 <span class="normal">523</span>
 <span class="normal">524</span>
-<span class="normal">525</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_comparison_evolution</span><span class="p">(</span>
+<span class="normal">525</span>
+<span class="normal">526</span>
+<span class="normal">527</span>
+<span class="normal">528</span>
+<span class="normal">529</span>
+<span class="normal">530</span>
+<span class="normal">531</span>
+<span class="normal">532</span>
+<span class="normal">533</span>
+<span class="normal">534</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_comparison_evolution</span><span class="p">(</span>
     <span class="n">prediction_evolution</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span>
     <span class="n">truth_evolution</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span>
     <span class="n">grid</span><span class="p">:</span> <span class="n">SpatialGrid</span><span class="p">,</span>
@@ -3948,34 +3955,34 @@ do not match the grid.</p>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">fps</span> <span class="o">=</span> <span class="mi">10</span>
 
-    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
-        <span class="n">figsize</span><span class="o">=</span><span class="n">fig_size</span> <span class="k">if</span> <span class="n">fig_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_figsize_from_2d_grid</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span>
-        <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
-
     <span class="n">idx</span> <span class="o">=</span> <span class="n">AXIS_TO_IDX</span><span class="p">[</span><span class="n">sliced_axis</span> <span class="ow">or</span> <span class="s2">"z"</span><span class="p">]</span>
     <span class="n">other_idxs</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">AXIS_TO_IDX</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">idx</span><span class="p">)</span>
+    <span class="n">extent</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]]),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]]),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]]),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]]),</span>
+    <span class="p">)</span>
+
+    <span class="n">fig_size</span> <span class="o">=</span> <span class="n">fig_size</span> <span class="k">if</span> <span class="n">fig_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_figsize_from_2d_grid</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span><span class="p">,</span> <span class="n">cax</span> <span class="o">=</span> <span class="n">_subplots_with_cbar</span><span class="p">(</span><span class="n">fig_size</span><span class="p">)</span>
+
     <span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span>
         <span class="n">err</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
         <span class="n">origin</span><span class="o">=</span><span class="s2">"lower"</span><span class="p">,</span>
         <span class="n">aspect</span><span class="o">=</span><span class="s2">"equal"</span><span class="p">,</span>
-        <span class="n">extent</span><span class="o">=</span><span class="p">(</span>
-            <span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
-            <span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
-            <span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
-            <span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
-        <span class="p">),</span>
+        <span class="n">extent</span><span class="o">=</span><span class="n">extent</span><span class="p">,</span>
         <span class="n">cmap</span><span class="o">=</span><span class="n">cmap_use</span><span class="p">,</span>
         <span class="n">norm</span><span class="o">=</span><span class="n">norm</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">cbar</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
+    <span class="n">cbar</span> <span class="o">=</span> <span class="n">_add_field_colorbar</span><span class="p">(</span>
+        <span class="n">fig</span><span class="p">,</span>
         <span class="n">im</span><span class="p">,</span>
+        <span class="n">ax</span><span class="p">,</span>
         <span class="n">label</span><span class="o">=</span><span class="n">cbar_use</span><span class="p">,</span>
-        <span class="n">orientation</span><span class="o">=</span><span class="s2">"horizontal"</span><span class="p">,</span>
-        <span class="n">pad</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span>
-        <span class="n">fraction</span><span class="o">=</span><span class="mf">0.24</span><span class="p">,</span>
-        <span class="n">ticks</span><span class="o">=</span><span class="n">ticks</span><span class="p">,</span>
+        <span class="n">ticks</span><span class="o">=</span><span class="n">ticks</span><span class="p">,</span>  <span class="c1"># ty: ignore[invalid-argument-type]</span>
+        <span class="n">cax</span><span class="o">=</span><span class="n">cax</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">x_label</span> <span class="o">=</span> <span class="n">x_label</span> <span class="ow">or</span> <span class="n">IDX_TO_AXIS</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="s2">" [m]"</span>
     <span class="n">y_label</span> <span class="o">=</span> <span class="n">y_label</span> <span class="ow">or</span> <span class="n">IDX_TO_AXIS</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">+</span> <span class="s2">" [m]"</span>
@@ -3994,7 +4001,12 @@ do not match the grid.</p>
             <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
             <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span>
             <span class="n">fontsize</span><span class="o">=</span><span class="n">_TICK_FONTSIZE</span><span class="p">,</span>
-            <span class="n">bbox</span><span class="o">=</span><span class="p">{</span><span class="s2">"boxstyle"</span><span class="p">:</span> <span class="nb">round</span><span class="p">,</span> <span class="s2">"pad"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"facecolor"</span><span class="p">:</span> <span class="s2">"white"</span><span class="p">,</span> <span class="s2">"alpha"</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">},</span>
+            <span class="n">bbox</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">"boxstyle"</span><span class="p">:</span> <span class="s2">"round"</span><span class="p">,</span>
+                <span class="s2">"pad"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span>
+                <span class="s2">"facecolor"</span><span class="p">:</span> <span class="s2">"white"</span><span class="p">,</span>
+                <span class="s2">"alpha"</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span>
+            <span class="p">},</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">animate</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>

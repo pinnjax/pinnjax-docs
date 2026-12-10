@@ -377,8 +377,6 @@
       
         
       
-        
-      
     
     
     
@@ -613,34 +611,6 @@
     
   
     Time-Dependent 3D (MAM)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../droplet/droplet/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Time-Dependent 2D (Droplet) [WIP]
   
 
     
@@ -935,12 +905,12 @@
 </ul>
 <h2 id="domain">Domain<a class="headerlink" href="#domain" title="Permanent link">#</a></h2>
 <p>Starting with a 3D Domain.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">time</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)</span>                <span class="c1"># s</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">time</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)</span>  <span class="c1"># s</span>
 <span class="n">domain</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">SpatialDomain</span><span class="p">(</span>
-                    <span class="nb">min</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>             <span class="c1"># m</span>
-                    <span class="nb">max</span><span class="o">=</span><span class="p">(</span><span class="mf">0.028</span><span class="p">,</span> <span class="mf">0.028</span><span class="p">,</span> <span class="mf">0.004</span><span class="p">),</span> <span class="c1"># m</span>
-                    <span class="n">times</span><span class="o">=</span><span class="n">time</span>
-                <span class="p">)</span>
+    <span class="nb">min</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>  <span class="c1"># m</span>
+    <span class="nb">max</span><span class="o">=</span><span class="p">(</span><span class="mf">0.028</span><span class="p">,</span> <span class="mf">0.028</span><span class="p">,</span> <span class="mf">0.004</span><span class="p">),</span>  <span class="c1"># m</span>
+    <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 <p>Let's look at it.</p>
 <div class="language-python highlight"><pre><span></span><code><span class="n">domain</span><span class="o">.</span><span class="n">draw</span><span class="p">()</span>
@@ -998,11 +968,7 @@
 </code></pre></div>
 <p>The first quarter has 30 segments, the second has 30, but the connection becomes segment number 31, for a total of 61 segments.</p>
 <p>Now let's generate the <code>path_config</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">path_config</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">ComplexLinearPathConfig</span><span class="p">(</span>
-                            <span class="n">waypoints</span><span class="o">=</span><span class="n">waypoints</span><span class="p">,</span> 
-                            <span class="n">is_temporal</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> 
-                            <span class="n">active</span><span class="o">=</span><span class="n">active</span>
-<span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">path_config</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">ComplexLinearPathConfig</span><span class="p">(</span><span class="n">waypoints</span><span class="o">=</span><span class="n">waypoints</span><span class="p">,</span> <span class="n">is_temporal</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">active</span><span class="o">=</span><span class="n">active</span><span class="p">)</span>
 </code></pre></div>
 <p>Naturally, we give it our generated waypoints, but what else?</p>
 <p>First, since waypoints could be <code>(x, y)</code>, <code>(x, y, t)</code>, <code>(x, y, z)</code> or <code>(x, y, z, t)</code>, the configuration initialization has no way of knowing if the given <code>waypoints</code> already include time. Thus, <code>is_temporal</code> simply indicates that the final column is time. If it wasn't already temporal, we could also provide a <code>speed</code> here and the temporal portion would be generated.</p>
@@ -1122,7 +1088,11 @@ Shape 9 (Rectangle): 2096 collocation points
 <p><img alt="samples-uniform-gif" class="figure-image medium" src="../assets/sampled_path_uniform.gif" /></p>
 </div>
 <p>And here is a version where the points from all timesteps are collectively shown.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">geometry</span><span class="o">.</span><span class="n">animate</span><span class="p">(</span><span class="n">show_samples</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">show_path</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">additive</span><span class="o">=</span><span class="kc">True</span><span class="p">,)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">geometry</span><span class="o">.</span><span class="n">animate</span><span class="p">(</span>
+    <span class="n">show_samples</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">show_path</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">additive</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 <div class="admonition figure figure">
 <p class="admonition-title">Figure</p>

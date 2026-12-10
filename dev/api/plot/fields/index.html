@@ -375,8 +375,6 @@
       
         
       
-        
-      
     
     
     
@@ -2618,10 +2616,7 @@ unset for a 3D figure.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pinnjax/plot/prediction.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">196</span>
 <span class="normal">197</span>
 <span class="normal">198</span>
 <span class="normal">199</span>
@@ -2881,7 +2876,10 @@ unset for a 3D figure.</p>
 <span class="normal">453</span>
 <span class="normal">454</span>
 <span class="normal">455</span>
-<span class="normal">456</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_prediction</span><span class="p">(</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_prediction</span><span class="p">(</span>
     <span class="n">prediction</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">grid</span><span class="p">:</span> <span class="n">SpatialGrid</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -3545,10 +3543,7 @@ automatically when using the TkAgg backend. Default: <code>True</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pinnjax/plot/prediction.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">459</span>
-<span class="normal">460</span>
-<span class="normal">461</span>
-<span class="normal">462</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">462</span>
 <span class="normal">463</span>
 <span class="normal">464</span>
 <span class="normal">465</span>
@@ -3768,14 +3763,7 @@ automatically when using the TkAgg backend. Default: <code>True</code>.</p>
 <span class="normal">679</span>
 <span class="normal">680</span>
 <span class="normal">681</span>
-<span class="normal">682</span>
-<span class="normal">683</span>
-<span class="normal">684</span>
-<span class="normal">685</span>
-<span class="normal">686</span>
-<span class="normal">687</span>
-<span class="normal">688</span>
-<span class="normal">689</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_prediction_evolution</span><span class="p">(</span>
+<span class="normal">682</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_prediction_evolution</span><span class="p">(</span>
     <span class="n">evolution</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span>
     <span class="n">grid</span><span class="p">:</span> <span class="n">SpatialGrid</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -3853,16 +3841,13 @@ automatically when using the TkAgg backend. Default: <code>True</code>.</p>
         <span class="n">fps</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">evolution</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">span</span><span class="p">))</span>
 
     <span class="c1"># Get global min/max for consistent colorbar.</span>
-    <span class="n">vmin</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">evolution</span><span class="p">))</span>
-    <span class="n">vmax</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">evolution</span><span class="p">))</span>
+    <span class="n">data_vmin</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">evolution</span><span class="p">))</span>
+    <span class="n">data_vmax</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">evolution</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">norm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">norm</span> <span class="o">=</span> <span class="n">mpl</span><span class="o">.</span><span class="n">colors</span><span class="o">.</span><span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="n">vmin</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">)</span>
+        <span class="n">norm</span> <span class="o">=</span> <span class="n">mpl</span><span class="o">.</span><span class="n">colors</span><span class="o">.</span><span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="n">data_vmin</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">data_vmax</span><span class="p">)</span>
 
-    <span class="c1"># Create figure and axis.</span>
-    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
-        <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="n">fig_size</span> <span class="k">if</span> <span class="n">fig_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_figsize_from_2d_grid</span><span class="p">(</span><span class="n">grid</span><span class="p">)),</span>
-        <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
+    <span class="n">vmin</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">norm</span><span class="o">.</span><span class="n">vmin</span><span class="p">)</span>  <span class="c1"># ty: ignore[invalid-argument-type]</span>
+    <span class="n">vmax</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">norm</span><span class="o">.</span><span class="n">vmax</span><span class="p">)</span>  <span class="c1"># ty: ignore[invalid-argument-type]</span>
 
     <span class="n">sliced_axis</span> <span class="o">=</span> <span class="n">_resolved_sliced_axis</span><span class="p">(</span>
         <span class="n">grid</span><span class="p">,</span>
@@ -3872,31 +3857,35 @@ automatically when using the TkAgg backend. Default: <code>True</code>.</p>
     <span class="c1"># Initial plot.</span>
     <span class="n">idx</span> <span class="o">=</span> <span class="n">AXIS_TO_IDX</span><span class="p">[</span><span class="n">sliced_axis</span> <span class="ow">or</span> <span class="s2">"z"</span><span class="p">]</span>
     <span class="n">other_idxs</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">AXIS_TO_IDX</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">idx</span><span class="p">)</span>
+    <span class="n">extent</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]]),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]]),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]]),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]]),</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Create figure with a dedicated colorbar axes (keeps data axes tight).</span>
+    <span class="n">fig_size</span> <span class="o">=</span> <span class="n">fig_size</span> <span class="k">if</span> <span class="n">fig_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_figsize_from_2d_grid</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span><span class="p">,</span> <span class="n">cax</span> <span class="o">=</span> <span class="n">_subplots_with_cbar</span><span class="p">(</span><span class="n">fig_size</span><span class="p">)</span>
 
     <span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span>
         <span class="n">evolution</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
         <span class="n">origin</span><span class="o">=</span><span class="s2">"lower"</span><span class="p">,</span>
         <span class="n">aspect</span><span class="o">=</span><span class="s2">"equal"</span><span class="p">,</span>
-        <span class="n">extent</span><span class="o">=</span><span class="p">(</span>
-            <span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
-            <span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
-            <span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
-            <span class="n">grid</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
-        <span class="p">),</span>
+        <span class="n">extent</span><span class="o">=</span><span class="n">extent</span><span class="p">,</span>
         <span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">,</span>
         <span class="n">norm</span><span class="o">=</span><span class="n">norm</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># Colorbar.</span>
     <span class="n">ticks</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">vmin</span><span class="p">,</span> <span class="n">vmax</span><span class="p">,</span> <span class="n">num</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
-
-    <span class="n">cbar</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
+    <span class="n">cbar</span> <span class="o">=</span> <span class="n">_add_field_colorbar</span><span class="p">(</span>
+        <span class="n">fig</span><span class="p">,</span>
         <span class="n">im</span><span class="p">,</span>
+        <span class="n">ax</span><span class="p">,</span>
         <span class="n">label</span><span class="o">=</span><span class="n">cbar_label</span><span class="p">,</span>
-        <span class="n">orientation</span><span class="o">=</span><span class="s2">"horizontal"</span><span class="p">,</span>
-        <span class="n">pad</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span>
-        <span class="n">fraction</span><span class="o">=</span><span class="mf">0.24</span><span class="p">,</span>
-        <span class="n">ticks</span><span class="o">=</span><span class="n">ticks</span><span class="p">,</span>
+        <span class="n">ticks</span><span class="o">=</span><span class="n">ticks</span><span class="p">,</span>  <span class="c1"># ty: ignore[invalid-argument-type]</span>
+        <span class="n">cax</span><span class="o">=</span><span class="n">cax</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="n">x_label</span> <span class="o">=</span> <span class="n">x_label</span> <span class="ow">or</span> <span class="n">IDX_TO_AXIS</span><span class="p">[</span><span class="n">other_idxs</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="s2">" [m]"</span>
@@ -3909,14 +3898,17 @@ automatically when using the TkAgg backend. Default: <code>True</code>.</p>
     <span class="n">_style_2d_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">cbar</span><span class="p">)</span>
 
     <span class="c1"># Time text.</span>
+    <span class="c1"># TODO: Allow User to MOVE/MODIFY THIS</span>
     <span class="k">if</span> <span class="n">time</span><span class="p">:</span>
-        <span class="n">time_text</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
-            <span class="mf">0.02</span><span class="p">,</span>
-            <span class="mf">0.98</span><span class="p">,</span>
+        <span class="n">time_text</span> <span class="o">=</span> <span class="n">cax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+            <span class="mf">0.0</span><span class="p">,</span>
+            <span class="mf">1.35</span><span class="p">,</span>
             <span class="s2">""</span><span class="p">,</span>
-            <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
-            <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span>
+            <span class="n">transform</span><span class="o">=</span><span class="n">cax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
+            <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">,</span>
+            <span class="n">horizontalalignment</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span>
             <span class="n">fontsize</span><span class="o">=</span><span class="n">_TICK_FONTSIZE</span><span class="p">,</span>
+            <span class="n">clip_on</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="n">bbox</span><span class="o">=</span><span class="p">{</span>
                 <span class="s2">"boxstyle"</span><span class="p">:</span> <span class="s2">"round"</span><span class="p">,</span>
                 <span class="s2">"pad"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span>
@@ -3924,6 +3916,21 @@ automatically when using the TkAgg backend. Default: <code>True</code>.</p>
                 <span class="s2">"alpha"</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span>
             <span class="p">},</span>
         <span class="p">)</span>
+
+        <span class="c1"># time_text = ax.text(</span>
+        <span class="c1">#     0.02,</span>
+        <span class="c1">#     0.98,</span>
+        <span class="c1">#     "",</span>
+        <span class="c1">#     transform=ax.transAxes,</span>
+        <span class="c1">#     verticalalignment="top",</span>
+        <span class="c1">#     fontsize=_TICK_FONTSIZE,</span>
+        <span class="c1">#     bbox={</span>
+        <span class="c1">#         "boxstyle": "round",</span>
+        <span class="c1">#         "pad": 0.3,</span>
+        <span class="c1">#         "facecolor": "white",</span>
+        <span class="c1">#         "alpha": 0.85,</span>
+        <span class="c1">#     },</span>
+        <span class="c1"># )</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">animate</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Animation function."""</span>
@@ -3959,44 +3966,15 @@ automatically when using the TkAgg backend. Default: <code>True</code>.</p>
     <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">save</span><span class="p">:</span>
-        <span class="c1"># Resolve output path.</span>
-        <span class="n">out_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">save_location</span><span class="p">)</span> <span class="k">if</span> <span class="n">save_location</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
-        <span class="n">out_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span>
-            <span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">pinnjax.plot.saving</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_animation</span>
+
+        <span class="n">save_animation</span><span class="p">(</span>
+            <span class="n">anim</span><span class="p">,</span>
+            <span class="n">save_location</span><span class="o">=</span><span class="n">save_location</span><span class="p">,</span>
+            <span class="n">save_name</span><span class="o">=</span><span class="n">save_name</span><span class="p">,</span>
+            <span class="n">fps</span><span class="o">=</span><span class="n">fps</span><span class="p">,</span>
+            <span class="n">dpi</span><span class="o">=</span><span class="n">dpi</span><span class="p">,</span>
         <span class="p">)</span>
-
-        <span class="n">out_path</span> <span class="o">=</span> <span class="n">out_dir</span> <span class="o">/</span> <span class="p">(</span><span class="n">save_name</span> <span class="ow">or</span> <span class="s2">"ani.gif"</span><span class="p">)</span>
-
-        <span class="c1"># Default to GIF when no suffix is provided.</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">out_path</span><span class="o">.</span><span class="n">suffix</span><span class="p">:</span>
-            <span class="n">out_path</span> <span class="o">=</span> <span class="n">out_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".gif"</span><span class="p">)</span>
-
-        <span class="n">ext</span> <span class="o">=</span> <span class="n">out_path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-
-        <span class="k">if</span> <span class="n">ext</span> <span class="o">==</span> <span class="s2">".gif"</span><span class="p">:</span>
-            <span class="n">writer</span> <span class="o">=</span> <span class="n">PillowWriter</span><span class="p">(</span>
-                <span class="n">fps</span><span class="o">=</span><span class="n">fps</span><span class="p">,</span>
-                <span class="n">bitrate</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="n">anim</span><span class="o">.</span><span class="n">save</span><span class="p">(</span>
-                <span class="n">out_path</span><span class="p">,</span>
-                <span class="n">writer</span><span class="o">=</span><span class="n">writer</span><span class="p">,</span>
-                <span class="n">dpi</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="n">dpi</span><span class="p">),</span>
-            <span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">writer</span> <span class="o">=</span> <span class="n">FFMpegWriter</span><span class="p">(</span>
-                <span class="n">fps</span><span class="o">=</span><span class="n">fps</span><span class="p">,</span>
-                <span class="n">extra_args</span><span class="o">=</span><span class="p">[</span>
-                    <span class="s2">"-vcodec"</span><span class="p">,</span>
-                    <span class="s2">"libx264"</span><span class="p">,</span>
-                <span class="p">],</span>
-            <span class="p">)</span>
-            <span class="n">anim</span><span class="o">.</span><span class="n">save</span><span class="p">(</span>
-                <span class="n">out_path</span><span class="p">,</span>
-                <span class="n">writer</span><span class="o">=</span><span class="n">writer</span><span class="p">,</span>
-                <span class="n">dpi</span><span class="o">=</span><span class="n">dpi</span><span class="p">,</span>
-            <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">show</span><span class="p">:</span>
         <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -4436,7 +4414,14 @@ function created.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pinnjax/plot/prediction.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">692</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">685</span>
+<span class="normal">686</span>
+<span class="normal">687</span>
+<span class="normal">688</span>
+<span class="normal">689</span>
+<span class="normal">690</span>
+<span class="normal">691</span>
+<span class="normal">692</span>
 <span class="normal">693</span>
 <span class="normal">694</span>
 <span class="normal">695</span>
@@ -4587,10 +4572,7 @@ function created.</p>
 <span class="normal">840</span>
 <span class="normal">841</span>
 <span class="normal">842</span>
-<span class="normal">843</span>
-<span class="normal">844</span>
-<span class="normal">845</span>
-<span class="normal">846</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_field</span><span class="p">(</span>
+<span class="normal">843</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_field</span><span class="p">(</span>
     <span class="n">field</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">extent</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -4660,12 +4642,17 @@ function created.</p>
         <span class="n">field</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">threshold</span><span class="p">)</span>
 
     <span class="n">owns_figure</span> <span class="o">=</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="n">cax</span> <span class="o">=</span> <span class="n">cbar_ax</span>
 
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
-            <span class="n">figsize</span><span class="o">=</span><span class="n">fig_size</span><span class="p">,</span>
-            <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">fig_size</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">extent</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">fig_size</span> <span class="o">=</span> <span class="n">_figsize_from_extent</span><span class="p">(</span><span class="n">extent</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">fig_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">fig_size</span> <span class="o">=</span> <span class="p">(</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">add_colorbar</span> <span class="ow">and</span> <span class="n">cbar_ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span><span class="p">,</span> <span class="n">cax</span> <span class="o">=</span> <span class="n">_subplots_with_cbar</span><span class="p">(</span><span class="n">fig_size</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="n">fig_size</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"none"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">fig</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">figure</span>
 
@@ -4700,14 +4687,13 @@ function created.</p>
                 <span class="n">num</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
             <span class="p">)</span>
 
-        <span class="n">cbar</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
+        <span class="n">cbar</span> <span class="o">=</span> <span class="n">_add_field_colorbar</span><span class="p">(</span>
+            <span class="n">fig</span><span class="p">,</span>  <span class="c1"># ty: ignore[invalid-argument-type]</span>
             <span class="n">image</span><span class="p">,</span>
-            <span class="n">cax</span><span class="o">=</span><span class="n">cbar_ax</span><span class="p">,</span>
+            <span class="n">ax</span><span class="p">,</span>
             <span class="n">label</span><span class="o">=</span><span class="n">cbar_label</span><span class="p">,</span>
-            <span class="n">orientation</span><span class="o">=</span><span class="s2">"horizontal"</span><span class="p">,</span>
-            <span class="n">pad</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span>
-            <span class="n">fraction</span><span class="o">=</span><span class="mf">0.24</span><span class="p">,</span>
-            <span class="n">ticks</span><span class="o">=</span><span class="n">cbar_ticks</span><span class="p">,</span>
+            <span class="n">ticks</span><span class="o">=</span><span class="n">cbar_ticks</span><span class="p">,</span>  <span class="c1"># ty: ignore[invalid-argument-type]</span>
+            <span class="n">cax</span><span class="o">=</span><span class="n">cax</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">title</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -5277,10 +5263,7 @@ the field is selected.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pinnjax/plot/prediction.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 40</span>
-<span class="normal"> 41</span>
-<span class="normal"> 42</span>
-<span class="normal"> 43</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 43</span>
 <span class="normal"> 44</span>
 <span class="normal"> 45</span>
 <span class="normal"> 46</span>
@@ -5427,7 +5410,10 @@ the field is selected.</p>
 <span class="normal">187</span>
 <span class="normal">188</span>
 <span class="normal">189</span>
-<span class="normal">190</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_model_prediction</span><span class="p">(</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_model_prediction</span><span class="p">(</span>
     <span class="n">model</span><span class="p">,</span>
     <span class="n">inputs</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
