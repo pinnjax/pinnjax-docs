@@ -377,8 +377,6 @@
       
         
       
-        
-      
     
     
     
@@ -668,34 +666,6 @@
     
   
     Time-Dependent 3D (MAM)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../droplet/droplet/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Time-Dependent 2D (Droplet) [WIP]
   
 
     
@@ -1048,17 +1018,12 @@
 u_t = D u_{xx}, \quad u(x, 0) = \sin\left(\frac{n\pi}{2}(x + 1)\right), \quad u(\pm 1, t) = 0.
 \]</div>
 <p>With defaults,</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">diffusion_coefficient</span> <span class="o">=</span> <span class="mf">0.25</span>  <span class="c1"># D</span>
-<span class="n">mode</span> <span class="o">=</span> <span class="mi">5</span>                      <span class="c1"># n</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:diffusion_parameters"</span>
 </code></pre></div>
 <p>Feel free to experiment with different values.</p>
 <h2 id="domain">Domain<a class="headerlink" href="#domain" title="Permanent link">#</a></h2>
 <p>First, we need to define the domain space of our problem, both spatially and temporally. Both are initialized similarly to the problem statement, using <a class="autorefs autorefs-internal" title="            SpatialDomain" href="../../../api/dataclass/domains/#pinnjax.dataclass.domain.SpatialDomain"><code>SpatialDomain</code></a> and <a class="autorefs autorefs-internal" title="            Time" href="../../../api/dataclass/domains/#pinnjax.dataclass.time.Time"><code>Time</code></a>, respectively.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">time</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Time</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
-<span class="c1"># from 0s to 1s with a 0.1s time-step</span>
-<span class="c1"># the time-step is used exclusively for sampling.</span>
-<span class="n">domain</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">SpatialDomain</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,),</span> <span class="nb">max</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,),</span> <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">)</span>
-<span class="c1"># if the problem isn't time-dependent use times=None or omit.</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:domain"</span>
 </code></pre></div>
 <p>As the comment states, the discretization <code>step</code> in <a class="autorefs autorefs-internal" title="            Time" href="../../../api/dataclass/domains/#pinnjax.dataclass.time.Time"><code>Time</code></a> only factors into <a href="#sampling">collocation point sampling</a>, in certain instances, which will be explained in further detail later.</p>
 <h2 id="model">Model<a class="headerlink" href="#model" title="Permanent link">#</a></h2>
@@ -1083,51 +1048,18 @@ u_t = D u_{xx}, \quad u(x, 0) = \sin\left(\frac{n\pi}{2}(x + 1)\right), \quad u(
 <p>or, more simply, a weighting function that blends to zero as the input point <span class="arithmatex">\(\mathbf{x}\)</span> nears the constrained manifold <span class="arithmatex">\(\Gamma\)</span>. In the case of the initial condition, <span class="arithmatex">\(d\left(\mathbf{x}, \Gamma_{\mathrm{IC}}\right)=|t-t_{\min}|\)</span>.</p>
 <p>Thus, in the original prediction formula <span class="arithmatex">\(\hat{u}\)</span> we are left with only <span class="arithmatex">\(g(\mathbf{x})\)</span> at <span class="arithmatex">\(\Gamma\)</span>.</p>
 <p>Therefore, by defining <span class="arithmatex">\(g(\mathbf{x})\)</span>, or <code class="language-python highlight"><span class="n">initial_condition_fn</span><span class="p">()</span></code>, we can <em>hard</em> constrain our predictions.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">initial_condition_fn</span><span class="p">(</span><span class="n">pt</span><span class="p">):</span>
-    <span class="c1"># pt[0] is x, pt[-1] is t</span>
-    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">mode</span> <span class="o">*</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">pt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
-
-<span class="c1"># Hard Constraint on the Initial Condition</span>
-<span class="n">hard_ic</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">HardArrayInitialConstraint</span><span class="p">(</span>
-                <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">,</span>
-                <span class="n">initial_condition</span><span class="o">=</span><span class="n">initial_condition_fn</span>
-<span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:hard"</span>
 </code></pre></div>
 <p><a class="autorefs autorefs-internal" title="            HardArrayInitialConstraint" href="../../../api/model/constraints/#pinnjax.model.constraints.HardArrayInitialConstraint"><code>HardArrayInitialConstraint</code></a> has been predefined for this purpose. As its name implies, <code>initial_condition</code> can be either an Array or a function, with a function used here. A scalar version also exists, <a class="autorefs autorefs-internal" title="            HardScalarInitialConstraint" href="../../../api/model/constraints/#pinnjax.model.constraints.HardScalarInitialConstraint"><code>HardScalarInitialConstraint</code></a>, as well as a version for spatial coordinates, <a class="autorefs autorefs-internal" title="            HardDirichletConstraint" href="../../../api/model/constraints/#pinnjax.model.constraints.HardDirichletConstraint"><code>HardDirichletConstraint</code></a>.</p>
 <p>Given the mathematics restrictions, the pre-made functions are limited to Dirichlet boundaries.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="c1"># Define the Optimization Object</span>
-<span class="n">optimization</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span>
-    <span class="c1"># Input Transformations</span>
-    <span class="n">input_transformation</span><span class="o">=</span><span class="n">pinnjax</span><span class="o">.</span><span class="n">NormalizationBetweenNeg1and1</span><span class="p">(</span><span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">),</span>
-    <span class="c1"># Output Transformations</span>
-    <span class="n">output_transformation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> 
-    <span class="c1"># Hard Constraints </span>
-    <span class="n">hard_constraint</span><span class="o">=</span><span class="p">(</span><span class="n">hard_ic</span><span class="p">,</span> <span class="p">),</span> 
-<span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:optimization"</span>
 </code></pre></div>
 <p>Currently, you're limited to ONE <a class="autorefs autorefs-internal" title="            InputTransformation" href="../../../api/model/transforms/#pinnjax.model.transforms.InputTransformation"><code>InputTransformation</code></a> and ONE <a class="autorefs autorefs-internal" title="            OutputTransformation" href="../../../api/model/transforms/#pinnjax.model.transforms.OutputTransformation"><code>OutputTransformation</code></a>, but multiple <a class="autorefs autorefs-internal" title="            HardConstraint" href="../../../api/model/constraints/#pinnjax.model.constraints.HardConstraint"><code>HardConstraint</code></a> can be applied consecutively. If the constraints are compatible with each other, they will be combined to avoid them <em>fighting</em> each other.</p>
 <p>These <em>optimizations</em> are not necessary. You can either set the parameter to <code>None</code>, which is the default value, or, equivalently, set it to an empty <a class="autorefs autorefs-internal" title="            Optimization" href="../../../api/dataclass/networks/#pinnjax.dataclass.model_config.Optimization"><code>Optimization</code></a> object: <code class="language-python highlight"><span class="n">optimization</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Optimization</span><span class="p">()</span></code>, which sets each optimization to an identity version of itself.</p>
 <hr />
 <p>Considering the complexity of the problem, we opt for a relatively small <a class="autorefs autorefs-internal" title="            FNN" href="../../../api/model/networks/#pinnjax.model.fnn.FNN"><code>Feedforward Neural Network</code></a>. There are other predefined architecture options, but they aren't suitable or necessary for this use case.</p>
 <p>All <a class="autorefs autorefs-internal" title="            NeuralNetwork" href="../../../api/model/networks/#pinnjax.model.base.NeuralNetwork"><code>NeuralNetwork</code></a> classes have been written using the <a href="https://docs.kidger.site/equinox/"><code>equinox</code></a> package as a base.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="c1"># Define the topology (specific to FNN) [input, layer .... layer, output]</span>
-<span class="n">topology</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># [input: x, t] [output: u]</span>
-
-<span class="c1"># Define the Activation Object. </span>
-<span class="c1"># Currently, all interior layers get the same activation.</span>
-<span class="n">activation</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Activation</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">tanh</span><span class="p">)</span>
-<span class="c1"># Look at the jax.nn documentation for available options.</span>
-<span class="c1"># If the selected option has args or kwargs:</span>
-<span class="c1"># activation = pinnjax.Activation(jax.nn.gelu, kwargs={"approximate": False})</span>
-
-<span class="c1"># Initialize the Model </span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">FNN</span><span class="p">(</span>
-    <span class="n">domain</span><span class="p">,</span>
-    <span class="n">topology</span><span class="p">,</span>
-    <span class="n">activation</span><span class="p">,</span>
-    <span class="n">optimization</span><span class="o">=</span><span class="n">optimization</span><span class="p">,</span>  <span class="c1"># optional parameter defaults to None</span>
-    <span class="n">initialization</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>        <span class="c1"># optional parameter defaults to None</span>
-<span class="p">)</span>  
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:network"</span>
 </code></pre></div>
 <p>The <a class="autorefs autorefs-internal" title="            Activation" href="../../../api/dataclass/networks/#pinnjax.dataclass.model_config.Activation"><code>Activation</code></a> function, as noted, is applied to all interior layers and is simply a wrapper for a <a href="https://docs.jax.dev/en/latest/jax.nn.html"><code>jax.nn</code></a> activation.</p>
 <p>The <code>initialization</code>, or <a class="autorefs autorefs-internal" title="            Initialization" href="../../../api/dataclass/networks/#pinnjax.dataclass.model_config.Initialization"><code>Initialization</code></a>, is not utilized here, but refers to the initial state of the random weights and biases. The object is, again, simply a wrapper for <a href="https://docs.jax.dev/en/latest/jax.nn.initializers.html"><code>jax.nn.initializers</code></a>.</p>
@@ -1148,23 +1080,7 @@ u_t = D u_{xx}, \quad u(x, 0) = \sin\left(\frac{n\pi}{2}(x + 1)\right), \quad u(
 <ul>
 <li>A temporal <a class="autorefs autorefs-internal" title="            Line" href="../../../api/geometry/primitives/#pinnjax.geometry.primitives.Line"><code>Line</code></a>, two <a class="autorefs autorefs-internal" title="            Dot" href="../../../api/geometry/primitives/#pinnjax.geometry.primitives.Dot"><code>Dot</code></a>, and an initial <a class="autorefs autorefs-internal" title="            Line" href="../../../api/geometry/primitives/#pinnjax.geometry.primitives.Line"><code>Line</code></a>.</li>
 </ul>
-<div class="language-python highlight"><pre><span></span><code><span class="n">geometry</span><span class="p">:</span> <span class="n">ComplexShape</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">BoundedLine</span><span class="p">(</span>
-    <span class="n">origin</span> <span class="o">=</span> <span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">,</span>
-    <span class="n">end</span> <span class="o">=</span> <span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">,</span>
-    <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">,</span>
-    <span class="n">initial</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="c1"># Other options include BoundedBox (3D) and Bounded Rectangle (2D), or you can</span>
-<span class="c1"># make your own pinnjax.ComplexShape() class, though naturally you'll have to</span>
-<span class="c1"># write all additional features. There's also Hypercube which allows for higher-</span>
-<span class="c1"># dimensional domains, which aren't necessarily spatial-temporal.</span>
-
-<span class="c1"># initial=True means a shape will be added to the ComplexShape only at t=0.</span>
-<span class="c1"># if you forget to add this initial shape, it can be added later with: </span>
-<span class="c1">#    geometry.add_initial(). </span>
-<span class="c1"># Since we are hard constraining our initial conditions, this isn't strictly</span>
-<span class="c1"># necessary, but showing the model initial points, even when using hard</span>
-<span class="c1"># constraints, during training has been shown to increase stability.</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:geometry"</span>
 </code></pre></div>
 <ul>
 <li>A 2D problem uses <a class="autorefs autorefs-internal" title="            BoundedRectangle" href="../../../api/geometry/bounded/#pinnjax.geometry.bounded.BoundedRectangle"><code>BoundedRectangle</code></a>.</li>
@@ -1172,12 +1088,7 @@ u_t = D u_{xx}, \quad u(x, 0) = \sin\left(\frac{n\pi}{2}(x + 1)\right), \quad u(
 </ul>
 <h2 id="sampling">Sampling<a class="headerlink" href="#sampling" title="Permanent link">#</a></h2>
 <p>We now need to sample points within all of these shapes. Let's use the <a class="autorefs autorefs-internal" title="            SobolSampler" href="../../../api/sampling/samplers/#pinnjax.sampling.sobol.SobolSampler"><code>SobolSampler</code></a>, which uses Sobol sequences to sample collocation points.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">method</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">SobolSampler</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"point_count"</span><span class="p">)</span>
-
-<span class="n">npoints</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
-
-<span class="c1"># Sample:</span>
-<span class="n">geometry</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">sampling_values</span><span class="o">=</span><span class="n">npoints</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:sampling"</span>
 </code></pre></div>
 <p>The results, while underwhelming for a 1D Geometry, can be plotted with the <a class="autorefs autorefs-internal" title="            draw" href="../../../api/geometry/bounded/#pinnjax.geometry.bounded.BoundedLine.draw"><code>.draw()</code></a> method.</p>
 <div class="language-pycon highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">geometry</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">show_samples</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1218,92 +1129,10 @@ Shape 4 (Line): 10 collocation points
 <li><code>__call__()</code>: is called during <a class="autorefs autorefs-internal" title="            train" href="../../../api/train/#pinnjax.train.train"><code>train()</code></a>.</li>
 </ul>
 <p>Within this formulation, <a class="autorefs autorefs-internal" title="            DifferentialOperators" href="../../../api/loss/operators/#pinnjax.loss.operators.DifferentialOperators"><code>DifferentialOperators</code></a> are used, which provide some simple, predefined functions for derivatives with <a href="https://docs.jax.dev/en/latest/index.html#"><code>JAX</code></a> efficiency in mind, but their use isn’t mandatory. What is mandatory, however, is providing a <code>__call__()</code> function with <code>points</code> and <code>ops</code> parameters, regardless of whether they are used.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="c1"># PDE</span>
-<span class="c1"># Make a subclass of pinnjax.PartialDifferentialEquation</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Diffusion</span><span class="p">(</span><span class="n">pinnjax</span><span class="o">.</span><span class="n">PartialDifferentialEquation</span><span class="p">):</span>
-    <span class="c1"># define:</span>
-    <span class="c1">#     an __init__,</span>
-    <span class="c1">#     a _residual (one point at a time),</span>
-    <span class="c1">#     a _residuals() (vmapped)</span>
-    <span class="c1">#     and an @eqx.filter_jit __call__()</span>
-
-    <span class="c1"># the _residual, _residuals, and __call__ must have the same inputs as here.</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">diffusion_coeff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-3</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">diffusion_coeff</span> <span class="o">=</span> <span class="n">diffusion_coeff</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_residual</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">ops</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">DifferentialOperators</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
-        <span class="n">u_t</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">evolution_derivative</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
-        <span class="n">u_xx</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">laplacian</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>  <span class="c1"># in 1D this is d^2 u / dx^2</span>
-        <span class="k">return</span> <span class="n">u_t</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">diffusion_coeff</span> <span class="o">*</span> <span class="n">u_xx</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_residuals</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
-                   <span class="n">points</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span>
-                   <span class="n">ops</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">DifferentialOperators</span>
-            <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
-        <span class="n">vm</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_residual</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">ops</span><span class="p">),</span> <span class="n">in_axes</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">vm</span><span class="p">(</span><span class="n">points</span><span class="p">),</span> <span class="n">nan</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">posinf</span><span class="o">=</span><span class="mf">1e6</span><span class="p">,</span> <span class="n">neginf</span><span class="o">=-</span><span class="mf">1e6</span><span class="p">)</span>
-
-    <span class="nd">@eqx</span><span class="o">.</span><span class="n">filter_jit</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
-                <span class="n">points</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span>
-                <span class="n">ops</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">DifferentialOperators</span>
-            <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_residuals</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">ops</span><span class="p">)</span>
-
-<span class="c1"># BC</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">DiffusionBC</span><span class="p">(</span><span class="n">pinnjax</span><span class="o">.</span><span class="n">BoundaryCondition</span><span class="p">):</span>
-    <span class="c1"># same deal here, but for a subclass of pinnjax.BoundaryCondition</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_residual</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
-                <span class="n">points</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span>
-                <span class="n">ops</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">DifferentialOperators</span>
-            <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
-        <span class="n">u_val</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">T</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">u_val</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_residuals</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
-                <span class="n">points</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> 
-                <span class="n">ops</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">DifferentialOperators</span>
-            <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
-        <span class="n">vm</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_residual</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">ops</span><span class="p">),</span> <span class="n">in_axes</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">vm</span><span class="p">(</span><span class="n">points</span><span class="p">),</span> <span class="n">nan</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">posinf</span><span class="o">=</span><span class="mf">1e6</span><span class="p">,</span> <span class="n">neginf</span><span class="o">=-</span><span class="mf">1e6</span><span class="p">)</span>
-
-    <span class="nd">@eqx</span><span class="o">.</span><span class="n">filter_jit</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> 
-                <span class="n">points</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> 
-                <span class="n">ops</span><span class="p">:</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">DifferentialOperators</span>
-            <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_residuals</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">ops</span><span class="p">)</span>
-
-<span class="c1"># IC</span>
-<span class="c1"># Since we are hard constraining our Initial Conditions this isn't strictly </span>
-<span class="c1"># necessary, but it helps to make sure it's working.</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">DiffusionIC</span><span class="p">(</span><span class="n">pinnjax</span><span class="o">.</span><span class="n">InitialCondition</span><span class="p">):</span>
-    <span class="c1"># This particular class utilizes the predefined functions of the parent</span>
-    <span class="c1"># InitialCondition class but in effect it has the same format as the other 2</span>
-    <span class="c1"># types. </span>
-    <span class="c1"># Functionally, all 3 (PDE, BC, IC) are identical in function, but they are </span>
-    <span class="c1"># separated for the purpose of weighted loss functions and adaptive weights.</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="k">lambda</span> <span class="n">pt</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">mode</span> <span class="o">*</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">pt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)))</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:residuals"</span>
 </code></pre></div>
 <p>With our <a class="autorefs autorefs-internal" title="            Residual" href="../../../api/loss/residuals/#pinnjax.loss.residuals.Residual"><code>Residuals</code></a> defined, we can assign them to our <code>geometry</code> using <a class="autorefs autorefs-internal" title="            assign_residuals" href="../../../api/geometry/composites/#pinnjax.geometry.complex.ComplexShape.assign_residuals"><code>.assign_residuals()</code></a>. The list of <code>residuals</code> should follow the same order as the generated shapes, as was the case when <a href="#sampling">sampling</a>.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">initial_condition</span> <span class="o">=</span> <span class="n">DiffusionIC</span><span class="p">()</span>
-<span class="n">boundary_condition</span> <span class="o">=</span> <span class="n">DiffusionBC</span><span class="p">()</span>
-<span class="n">pde</span> <span class="o">=</span> <span class="n">Diffusion</span><span class="p">(</span><span class="n">diffusion_coefficient</span><span class="p">)</span>
-
-<span class="c1"># Assign the Residuals to the shape.</span>
-<span class="c1"># Again here you need to remember the number of shapes you have and their order.</span>
-<span class="n">residuals</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">pinnjax</span><span class="o">.</span><span class="n">Residual</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="n">pde</span><span class="p">,</span>
-    <span class="n">boundary_condition</span><span class="p">,</span>
-    <span class="n">boundary_condition</span><span class="p">,</span>
-    <span class="n">initial_condition</span><span class="p">,</span>
-<span class="p">]</span>
-<span class="c1"># Assign them:</span>
-<span class="n">geometry</span><span class="o">.</span><span class="n">assign_residuals</span><span class="p">(</span><span class="n">residuals</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:assign"</span>
 </code></pre></div>
 <p>Now the same for <a class="autorefs autorefs-internal" title="            Loss" href="../../../api/loss/metrics/#pinnjax.loss.metrics.Loss"><code>Loss</code></a>.</p>
 <p>While a <a class="autorefs autorefs-internal" title="            Residual" href="../../../api/loss/residuals/#pinnjax.loss.residuals.Residual"><code>Residual</code></a> describes the error being evaluated, the <a class="autorefs autorefs-internal" title="            Loss" href="../../../api/loss/metrics/#pinnjax.loss.metrics.Loss"><code>Loss</code></a> is the metric applied to it, such as:</p>
@@ -1314,16 +1143,12 @@ Shape 4 (Line): 10 collocation points
 <li>...</li>
 </ul>
 <p>However, as with everything in <code>PINNJAX</code>, you are not limited to what has already been created. Simply create a subclass of <a class="autorefs autorefs-internal" title="            Loss" href="../../../api/loss/metrics/#pinnjax.loss.metrics.Loss"><code>Loss</code></a>, define your <code>CustomLoss</code>, and all systems will function as normal.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="c1"># Assign the Loss function</span>
-<span class="n">geometry</span><span class="o">.</span><span class="n">assign_loss</span><span class="p">(</span><span class="n">pinnjax</span><span class="o">.</span><span class="n">ResidualMSError</span><span class="p">())</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:loss"</span>
 </code></pre></div>
 <p>Rather than a <code>list</code>, we assign all <a class="autorefs autorefs-internal" title="            Shape" href="../../../api/geometry/primitives/#pinnjax.geometry.base.Shape"><code>Shapes</code></a> the same <a class="autorefs autorefs-internal" title="            Loss" href="../../../api/loss/metrics/#pinnjax.loss.metrics.Loss"><code>Loss</code></a>. However, it is possible to assign individual <a class="autorefs autorefs-internal" title="            Loss" href="../../../api/loss/metrics/#pinnjax.loss.metrics.Loss"><code>Loss</code></a> by providing a <code>list</code>. Similarly, a single <a class="autorefs autorefs-internal" title="            Residual" href="../../../api/loss/residuals/#pinnjax.loss.residuals.Residual"><code>Residual</code></a> can be used in <a class="autorefs autorefs-internal" title="            assign_residuals" href="../../../api/geometry/composites/#pinnjax.geometry.complex.ComplexShape.assign_residuals"><code>.assign_residuals()</code></a> to assign all <a class="autorefs autorefs-internal" title="            Shape" href="../../../api/geometry/primitives/#pinnjax.geometry.base.Shape"><code>Shapes</code></a> the same <a class="autorefs autorefs-internal" title="            Residual" href="../../../api/loss/residuals/#pinnjax.loss.residuals.Residual"><code>Residual</code></a>.</p>
 <hr />
 <p>Multiple <a class="autorefs autorefs-internal" title="            Residual" href="../../../api/loss/residuals/#pinnjax.loss.residuals.Residual"><code>Residuals</code></a> or <a class="autorefs autorefs-internal" title="            Loss" href="../../../api/loss/metrics/#pinnjax.loss.metrics.Loss"><code>Losses</code></a> can be assigned to the same <a class="autorefs autorefs-internal" title="            Shape" href="../../../api/geometry/primitives/#pinnjax.geometry.base.Shape"><code>Shape</code></a>.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">geometry</span><span class="o">.</span><span class="n">assign_residuals</span><span class="p">([</span>
-        <span class="p">[</span><span class="n">pde1</span><span class="p">,</span> <span class="n">pde2</span><span class="p">],</span>
-        <span class="n">bc</span>
-    <span class="p">])</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">geometry</span><span class="o">.</span><span class="n">assign_residuals</span><span class="p">([[</span><span class="n">pde1</span><span class="p">,</span> <span class="n">pde2</span><span class="p">],</span> <span class="n">bc</span><span class="p">])</span>
 </code></pre></div>
 <h2 id="training">Training<a class="headerlink" href="#training" title="Permanent link">#</a></h2>
 <p>With the Model, Geometry, Residuals, Losses, and Samples all defined, all that is left is to train.</p>
@@ -1336,66 +1161,16 @@ Shape 4 (Line): 10 collocation points
 <span class="p">)</span>
 </code></pre></div>
 <p>We aren't limited to using a scalar value for <code>learning_rate</code>; we can instead use a <em>learning rate scheduler</em> which updates throughout the training period. More information about these, and other features, can be found in the <a href="https://optax.readthedocs.io/en/latest/index.html">docs</a> for <code>optax</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">scheduler</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">exponential_decay</span><span class="p">(</span>
-    <span class="n">init_value</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">,</span>
-    <span class="n">transition_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>  <span class="c1"># decay every 100 epochs</span>
-    <span class="n">decay_rate</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span>  <span class="c1"># 5% reduction each time</span>
-    <span class="n">end_value</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span>  <span class="c1"># don't go below this</span>
-<span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:scheduler"</span>
 </code></pre></div>
 <p>Lastly, the <a class="autorefs autorefs-internal" title="            Training" href="../../../api/dataclass/training/#pinnjax.dataclass.training_config.Training"><code>Training</code></a> object, which contains all important information about the training configuration.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">training</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Training</span><span class="p">(</span>
-    <span class="n">optimizer</span><span class="p">,</span>
-    <span class="n">epochs</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span>  <span class="c1"># set the number of epochs</span>
-    <span class="c1"># everything after here is optional and has a default value.</span>
-    <span class="n">use_adaptive_weights</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-    <span class="c1"># automatically update the weighting of the</span>
-    <span class="c1"># multi-objective loss function</span>
-    <span class="n">adaptive_alpha</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span>
-    <span class="c1"># how much of current weights effects new calculation.</span>
-    <span class="n">update_weights_every</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>  <span class="c1"># how often to update weights</span>
-    <span class="n">update_weights_after</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span>
-    <span class="c1"># when to start updating weights (starting very early is</span>
-    <span class="c1"># unstable)</span>
-    <span class="n">train_mode</span><span class="o">=</span><span class="s2">"class"</span><span class="p">,</span>  <span class="c1"># type or class type divides the</span>
-    <span class="c1"># losses (for the purpose of adaptive weights) into</span>
-    <span class="c1"># Diffusion, pde2, DiffusionBC, bc2, etc... class divides</span>
-    <span class="c1"># into PDE, BC, IC</span>
-    <span class="n">balance_magnitudes</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-    <span class="c1"># since the expected residual loss of one residual might</span>
-    <span class="c1"># be very different from another this aims to allow the</span>
-    <span class="c1"># model to learn all objectives, by pulling the losses</span>
-    <span class="c1"># closer in magnitude.</span>
-    <span class="n">magnitude_clip</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">,</span>
-    <span class="c1"># limit of how much the loss can be modified.</span>
-    <span class="n">early_stopping</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="c1"># if loss has converged, whether to stop training early.</span>
-    <span class="n">rel_tolerance</span><span class="o">=</span><span class="mf">0.0001</span><span class="p">,</span>
-    <span class="c1"># compared to the current best model, how much better</span>
-    <span class="c1"># is the new model (relatively)</span>
-    <span class="n">patience</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
-    <span class="c1"># how many epochs without improvement (better than</span>
-    <span class="c1"># the relative tolerance) before stopping</span>
-<span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:training"</span>
 </code></pre></div>
 <p>And now we train.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">updated_model</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">train</span><span class="p">(</span>
-    <span class="n">model</span><span class="p">,</span>
-    <span class="n">geometry</span><span class="p">,</span>
-    <span class="n">training</span><span class="p">,</span>
-    <span class="n">verbosity</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>  <span class="c1"># how often (in epochs) to print the results (loss).</span>
-    <span class="n">print_mode</span><span class="o">=</span><span class="s2">"class"</span><span class="p">,</span>  <span class="c1"># same as train_mode but for the print.</span>
-<span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:train"</span>
 </code></pre></div>
 <p>Throughout training, the <code>loss</code> is saved to the <code>geometry</code> and can be plotted with the <a class="autorefs autorefs-internal" title="            plot_loss" href="../../../api/plot/training/#pinnjax.plot.evaluation.plot_loss"><code>.plot_loss()</code></a> method.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">geometry</span><span class="o">.</span><span class="n">plot_loss</span><span class="p">(</span>
-    <span class="n">save</span><span class="o">=</span><span class="n">SAVE</span><span class="p">,</span>
-    <span class="n">mode</span><span class="o">=</span><span class="s2">"type"</span><span class="p">,</span>
-    <span class="n">show_best_epoch</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">show</span><span class="o">=</span><span class="n">SHOW</span><span class="p">,</span>
-    <span class="n">save_location</span><span class="o">=</span><span class="n">model_path</span><span class="p">,</span>
-    <span class="n">save_format</span><span class="o">=</span><span class="s2">".png"</span>
-<span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:loss_function"</span>
 </code></pre></div>
 <div class="admonition figure figure">
 <p class="admonition-title">Figure</p>
@@ -1415,36 +1190,7 @@ Final Loss:
 </code></pre></div>
 <h2 id="saving">Saving<a class="headerlink" href="#saving" title="Permanent link">#</a></h2>
 <p>Both for model reuse and result tracking, it is important to both save the results and the model itself. The first function <a class="autorefs autorefs-internal" title="            save_model" href="../../../api/storage/models/#pinnjax.storage.model_io.save_model"><code>.save_model()</code></a>, saves the model weights, as its name suggests, which allows us to use <a class="autorefs autorefs-internal" title="            load_model" href="../../../api/storage/models/#pinnjax.storage.model_io.load_model"><code>.load_model()</code></a> at a later date. However, automatic model loading is only confirmed to work properly for <a class="autorefs autorefs-internal" title="            FNN" href="../../../api/model/networks/#pinnjax.model.fnn.FNN"><code>FNN</code></a> models. In order to load a model you need to reconstruct the same model, including the exact same <a class="autorefs autorefs-internal" title="            Optimization" href="../../../api/dataclass/networks/#pinnjax.dataclass.model_config.Optimization"><code>Optimization</code></a>. Thus, <a class="autorefs autorefs-internal" title="            load_model" href="../../../api/storage/models/#pinnjax.storage.model_io.load_model"><code>.load_model()</code></a> is not strictly necessary, as it is merely attempting to read the model folder, and what was saved using <a class="autorefs autorefs-internal" title="            save_configuration" href="../../../api/storage/configuration/#pinnjax.storage.config_io.save_configuration"><code>.save_configuration()</code></a>.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="c1"># now we just save the model. this function will also save a .json file</span>
-<span class="c1"># which will make it much easier to use this model for predicting later.</span>
-<span class="n">model_path</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">save_model</span><span class="p">(</span><span class="n">updated_model</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="n">model_path</span><span class="p">,</span> <span class="n">return_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="c1"># since we have a return variable 'model_path' we need return_path = True, but</span>
-<span class="c1"># since we already have model_folder as Path, it's not necessary. in this case</span>
-<span class="c1"># model_path == model_folder.</span>
-
-<span class="c1"># you might have noticed config.LOGGER throughout the code. Using logging is</span>
-<span class="c1"># more computationally efficient than using print() and it gives us the option</span>
-<span class="c1"># save everything printed to the console to a .log file for looking at later.</span>
-<span class="c1"># will you ever want to look at it? probably not, but it's nice to know it's</span>
-<span class="c1"># there. The .log file will only be generated if you've set up the logger,</span>
-<span class="c1"># at the start of the script, such as pinnjax.config.setup_logger().</span>
-
-<span class="c1"># however, the default save location is just directly next to the script being</span>
-<span class="c1"># used, which is a bit silly when we are saving all the results. this function</span>
-<span class="c1"># moves that file to the model_path we just made.</span>
-<span class="k">if</span> <span class="n">model_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="n">pinnjax</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">relocate_log</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
-
-<span class="c1"># this is where we save important training parameters, so in the event the model</span>
-<span class="c1"># is successful (or unsuccessful), we will have record of each parameter used.</span>
-<span class="c1"># that being said, it can only save what you tell it to.</span>
-<span class="n">pinnjax</span><span class="o">.</span><span class="n">save_configuration</span><span class="p">(</span>
-    <span class="n">model_path</span><span class="p">,</span>
-    <span class="n">timing</span><span class="o">=</span><span class="n">timing</span><span class="p">,</span>
-    <span class="n">geometry</span><span class="o">=</span><span class="n">geometry</span><span class="p">,</span>
-    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
-    <span class="n">training</span><span class="o">=</span><span class="n">training</span><span class="p">,</span>
-<span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:save"</span>
 </code></pre></div>
 <h2 id="prediction">Prediction<a class="headerlink" href="#prediction" title="Permanent link">#</a></h2>
 <p>Since this was a purely physics-informed neural network, the true solution never came into the picture. However, for the purpose of verifying our results, it's rather important.</p>
@@ -1452,32 +1198,13 @@ Final Loss:
 <div class="arithmatex">\[
 u(x, t) = \exp\left(-\left(\frac{n\pi}{2}\right)^2 D t\right) \sin\left(\frac{n\pi}{2}(x + 1)\right).
 \]</div>
-<div class="language-python highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">analytic_solution</span><span class="p">(</span><span class="n">_x</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">_mode</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">D</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Analytical solution for IC.</span>
-
-<span class="sd">    u(x,t) = exp(- (pi/2)^2 * D * t) * sin(pi/2 * (x+1))</span>
-<span class="sd">    """</span>
-    <span class="n">k</span> <span class="o">=</span> <span class="n">_mode</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">k</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">D</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="p">(</span><span class="n">_x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:reference"</span>
 </code></pre></div>
 <p>Of course, the existence of an analytical solution negates any purpose for training a surrogate, but this is a <em>simple</em> example after all.</p>
 <p>A <a class="autorefs autorefs-internal" title="            LineGrid" href="../../../api/grid/structured/#pinnjax.grid.structured.LineGrid"><code>LineGrid</code></a> is the evaluation mesh. Considering the sampled collocation points are sparsely spanning the entire spatial-temporal domain, we can instead sample uniform points exclusively for prediction.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="c1"># Grid Construction Rather than our Sobol points, we can use </span>
-<span class="c1"># our model to predict using a simple grid. </span>
-<span class="c1"># </span>
-<span class="c1"># Here is a predefined LineGrid, since this is a 1D problem, you are naturally </span>
-<span class="c1"># limited to a LineGrid, but other options include RectangularGrid, </span>
-<span class="c1"># RectangularGrid3D, and ComparisonGrid. A 2/3D Domain can use a lower </span>
-<span class="c1"># dimensional grid by the fixed_coordinates.</span>
-<span class="n">grid</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">LineGrid</span><span class="p">(</span>
-    <span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">num_points</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">num_times</span><span class="o">=</span><span class="mi">100</span>
-<span class="p">)</span>
-<span class="c1"># inputs should be self-explanatory.</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:grid"</span>
 </code></pre></div>
-<div class="language-python highlight"><pre><span></span><code><span class="c1"># predict_evolution() is a wrapper around the function `.predict()`</span>
-<span class="c1"># which loops through the time-steps of the Grid.</span>
-<span class="n">preds</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">predict_evolution</span><span class="p">(</span><span class="n">_model</span><span class="p">,</span> <span class="n">_grid</span><span class="p">)</span>  
-<span class="c1"># shape: (num_times, num_points)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="o">--</span><span class="mi">8</span> <span class="o">&lt;</span> <span class="o">--</span><span class="s2">"examples/public/diffusion.py:predict"</span>
 </code></pre></div>
 <p>As seen in the full script, a specific wrapper function was written to plot both the analytical and predicted solutions simultaneously. Within it, <a class="autorefs autorefs-internal" title="            predict_evolution" href="../../../api/predict/fields/#pinnjax.predict.evolution.predict_evolution"><code>predict_evolution()</code></a> is called with the trained model and this grid.</p>
 <p>Where we can now see our visualized results.</p>
@@ -1491,7 +1218,7 @@ u(x, t) = \exp\left(-\left(\frac{n\pi}{2}\right)^2 D t\right) \sin\left(\frac{n\
 <p>The purpose of <em>hyperparameter optimization</em> is to modify the parameters in such a way as to optimize the results. While there are many more advanced and methodical ways to achieve this, none of which have been fully implemented into PINNJAX, here we will instead perform some manual hyperparameter exploration, modifying one parameter at a time using expert knowledge and a bit of luck.</p>
 <p>First, let's change the Optimizer from Adam to LBFGS. Since each epoch of LBFGS is significantly more computationally expensive compared to Adam, we've also simultaneously reduced the number of epochs to 1000.</p>
 <div class="language-python highlight"><pre><span></span><code><span class="n">optimizer</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Optimizer</span><span class="p">(</span>
-    <span class="n">optax</span><span class="o">.</span><span class="n">lbfgs</span><span class="p">,</span> 
+    <span class="n">optax</span><span class="o">.</span><span class="n">lbfgs</span><span class="p">,</span>
     <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span>
         <span class="s2">"learning_rate"</span><span class="p">:</span> <span class="n">scheduler</span><span class="p">,</span>
         <span class="s2">"memory_size"</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>  <span class="c1"># default 10</span>
@@ -1519,25 +1246,14 @@ Final Loss:
 </code></pre></div>
 <p>It appears this version is slightly worse, both visually and numerically, and took significantly longer. In particular, the error seems most visually apparent at the boundaries. Considering we've already managed to perfectly hard-constrain the initial condition, it might be worth constraining the two Dirichlet boundaries as well.</p>
 <p>So, let's return to the original optimizer, Adam, and add some additional constraints.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="n">hard_ic</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">HardArrayInitialConstraint</span><span class="p">(</span>
-                <span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">,</span>
-                <span class="n">initial_condition</span><span class="o">=</span><span class="n">initial_condition_fn</span>
-                <span class="p">)</span>
-<span class="n">hard_dc_left</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">HardDirichletConstraint</span><span class="p">(</span>
-                <span class="n">domain</span><span class="p">,</span> 
-                <span class="n">condition</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> 
-                <span class="n">side</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,)</span>
-                <span class="p">)</span>
-<span class="n">hard_dc_right</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">HardDirichletConstraint</span><span class="p">(</span>
-                <span class="n">domain</span><span class="p">,</span>
-                <span class="n">condition</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> 
-                <span class="n">side</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,)</span>
-                <span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span class="n">hard_ic</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">HardArrayInitialConstraint</span><span class="p">(</span><span class="n">times</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> <span class="n">initial_condition</span><span class="o">=</span><span class="n">initial_condition_fn</span><span class="p">)</span>
+<span class="n">hard_dc_left</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">HardDirichletConstraint</span><span class="p">(</span><span class="n">domain</span><span class="p">,</span> <span class="n">condition</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,))</span>
+<span class="n">hard_dc_right</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">HardDirichletConstraint</span><span class="p">(</span><span class="n">domain</span><span class="p">,</span> <span class="n">condition</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,))</span>
 
 <span class="n">optimization</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span>
     <span class="n">input_transformation</span><span class="o">=</span><span class="n">pinnjax</span><span class="o">.</span><span class="n">NormalizationBetweenNeg1and1</span><span class="p">(</span><span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">),</span>
-    <span class="n">output_transformation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> 
-    <span class="n">hard_constraint</span><span class="o">=</span><span class="p">(</span><span class="n">hard_ic</span><span class="p">,</span> <span class="n">hard_dc_left</span><span class="p">,</span> <span class="n">hard_dc_right</span><span class="p">),</span> 
+    <span class="n">output_transformation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">hard_constraint</span><span class="o">=</span><span class="p">(</span><span class="n">hard_ic</span><span class="p">,</span> <span class="n">hard_dc_left</span><span class="p">,</span> <span class="n">hard_dc_right</span><span class="p">),</span>
 <span class="p">)</span>
 </code></pre></div>
 <p>Since all three of these constraints are compatible with each other, they will be combined.</p>

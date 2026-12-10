@@ -375,8 +375,6 @@
       
         
       
-        
-      
     
     
     
@@ -5589,7 +5587,7 @@ Default: 0.</p>
 
 
 
-        <p>Specialized <a class="autorefs autorefs-internal" title="            Domain" href="#pinnjax.dataclass.domain.Domain"><code>Domain</code></a> for <a class="autorefs autorefs-internal" title="            NeuralOperator" href="../../model/networks/#pinnjax.model.neural_operator.NeuralOperator"><code>NeuralOperator</code></a> and <a class="autorefs autorefs-internal" title="            DeepONet" href="../../model/networks/#pinnjax.model.deeponet.DeepONet"><code>DeepONet</code></a>.</p>
+        <p>Specialized <a class="autorefs autorefs-internal" title="            Domain" href="#pinnjax.dataclass.domain.Domain"><code>Domain</code></a> for <a class="autorefs autorefs-internal" title="            ParametricNetwork" href="../../model/networks/#pinnjax.model.parametric.ParametricNetwork"><code>ParametricNetwork</code></a> and <a class="autorefs autorefs-internal" title="            DeepONet" href="../../model/networks/#pinnjax.model.deeponet.DeepONet"><code>DeepONet</code></a>.</p>
 <p>The purpose of which is to contain the domains for both the query and descriptor.</p>
 <p>In the <code>descriptor</code> branch, each input does not represent a cardinal direction,
 rather, the entire vector of inputs is inputted individually. For instance, a input
@@ -5759,7 +5757,7 @@ as single input node with a range from 0 to 99.</p>
 <span class="normal">705</span>
 <span class="normal">706</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">OperatorDomain</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Specialized [`Domain`][pinnjax.Domain] for [`NeuralOperator`][pinnjax.NeuralOperator] and [`DeepONet`][pinnjax.DeepONet].</span>
+<span class="w">    </span><span class="sd">"""Specialized [`Domain`][pinnjax.Domain] for [`ParametricNetwork`][pinnjax.ParametricNetwork] and [`DeepONet`][pinnjax.DeepONet].</span>
 
 <span class="sd">    The purpose of which is to contain the domains for both the query and descriptor.</span>
 
@@ -5839,11 +5837,11 @@ as single input node with a range from 0 to 99.</p>
 <span class="sd">            &gt;&gt;&gt; def initial_condition_function(pt):</span>
 <span class="sd">            ...     mode = 3</span>
 <span class="sd">            ...     return jnp.sin(mode * (jnp.pi / 2) * (pt[0] + 1))</span>
-<span class="sd">            &gt;&gt;&gt; hypercube = pinnjax.Hypercube.from_distributions(</span>
-<span class="sd">            ...       pinnjax.IntervalDistribution(</span>
-<span class="sd">            ...         distribution=pinnjax.ContinuousDistribution(type="uniform"),</span>
-<span class="sd">            ...         interval=tuple((-1, 1)),</span>
-<span class="sd">            ...       ),</span>
+<span class="sd">            &gt;&gt;&gt; hypercube = pinnjax.Hypercube.from_intervals(</span>
+<span class="sd">            ...     (-1, 1),</span>
+<span class="sd">            ...     evaluator=initial_condition_function,</span>
+<span class="sd">            ...     axis_names=("t0",),</span>
+<span class="sd">            ... )</span>
 <span class="sd">            ...    evaluator=initial_condition_function,</span>
 <span class="sd">            ...    axis_names=("t0",),</span>
 <span class="sd">            ... )</span>
@@ -6094,11 +6092,11 @@ Default: 0.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">initial_condition_function</span><span class="p">(</span><span class="n">pt</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="n">mode</span> <span class="o">=</span> <span class="mi">3</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">mode</span> <span class="o">*</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">pt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">hypercube</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Hypercube</span><span class="o">.</span><span class="n">from_distributions</span><span class="p">(</span>
-<span class="gp">... </span>      <span class="n">pinnjax</span><span class="o">.</span><span class="n">IntervalDistribution</span><span class="p">(</span>
-<span class="gp">... </span>        <span class="n">distribution</span><span class="o">=</span><span class="n">pinnjax</span><span class="o">.</span><span class="n">ContinuousDistribution</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s2">"uniform"</span><span class="p">),</span>
-<span class="gp">... </span>        <span class="n">interval</span><span class="o">=</span><span class="nb">tuple</span><span class="p">((</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
-<span class="gp">... </span>      <span class="p">),</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">hypercube</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Hypercube</span><span class="o">.</span><span class="n">from_intervals</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">evaluator</span><span class="o">=</span><span class="n">initial_condition_function</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">axis_names</span><span class="o">=</span><span class="p">(</span><span class="s2">"t0"</span><span class="p">,),</span>
+<span class="gp">... </span><span class="p">)</span>
 <span class="gp">... </span>   <span class="n">evaluator</span><span class="o">=</span><span class="n">initial_condition_function</span><span class="p">,</span>
 <span class="gp">... </span>   <span class="n">axis_names</span><span class="o">=</span><span class="p">(</span><span class="s2">"t0"</span><span class="p">,),</span>
 <span class="gp">... </span><span class="p">)</span>
@@ -6189,11 +6187,11 @@ Default: 0.</p>
 <span class="sd">        &gt;&gt;&gt; def initial_condition_function(pt):</span>
 <span class="sd">        ...     mode = 3</span>
 <span class="sd">        ...     return jnp.sin(mode * (jnp.pi / 2) * (pt[0] + 1))</span>
-<span class="sd">        &gt;&gt;&gt; hypercube = pinnjax.Hypercube.from_distributions(</span>
-<span class="sd">        ...       pinnjax.IntervalDistribution(</span>
-<span class="sd">        ...         distribution=pinnjax.ContinuousDistribution(type="uniform"),</span>
-<span class="sd">        ...         interval=tuple((-1, 1)),</span>
-<span class="sd">        ...       ),</span>
+<span class="sd">        &gt;&gt;&gt; hypercube = pinnjax.Hypercube.from_intervals(</span>
+<span class="sd">        ...     (-1, 1),</span>
+<span class="sd">        ...     evaluator=initial_condition_function,</span>
+<span class="sd">        ...     axis_names=("t0",),</span>
+<span class="sd">        ... )</span>
 <span class="sd">        ...    evaluator=initial_condition_function,</span>
 <span class="sd">        ...    axis_names=("t0",),</span>
 <span class="sd">        ... )</span>

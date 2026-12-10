@@ -375,8 +375,6 @@
       
         
       
-        
-      
     
     
     
@@ -772,17 +770,6 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Optimization
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pinnjax.dataclass.normalization.Normalization" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Normalization
       
     </span>
   </a>
@@ -2022,17 +2009,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#pinnjax.dataclass.normalization.Normalization" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Normalization
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2875,7 +2851,10 @@ is left unchanged.</p>
 <span class="normal">155</span>
 <span class="normal">156</span>
 <span class="normal">157</span>
-<span class="normal">158</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@frozen</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Optimization</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Container for Input/Output Transformations and Hard Constraints used in creation of [`NeuralNetwork`][pinnjax.NeuralNetwork] objects.</span>
 
@@ -2925,6 +2904,9 @@ is left unchanged.</p>
         <span class="k">return</span> <span class="n">_print_attrs_class</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="n">indent</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="c1"># noqa: D105</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">indent</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="c1"># noqa: D105</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">indent</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -3056,347 +3038,6 @@ Default: 0.</p>
 <span class="sd">          input_transformation: &lt;function IdentityInputTransform&gt;</span>
 <span class="sd">          output_transformation: &lt;function IdentityOutputTransformation&gt;</span>
 <span class="sd">          hard_constraint: &lt;function IdentityHardConstraint&gt;</span>
-
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">_print_attrs_class</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="n">indent</span><span class="p">)</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-module">
-
-
-
-
-    <div class="doc doc-contents first">
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-<div class="doc doc-object doc-class">
-
-
-
-<h2 id="pinnjax.dataclass.normalization.Normalization" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">Normalization</span>
-
-
-<a href="#pinnjax.dataclass.normalization.Normalization" class="headerlink" title="Permanent link">#</a></h2>
-
-
-    <div class="doc doc-contents ">
-
-
-
-        <p>Holding Class for Normalization Reference Parameters.</p>
-
-
-<p><span class="doc-section-title">Attributes:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td><code><span title="pinnjax.dataclass.normalization.Normalization.length">length</span></code></td>
-            <td>
-                  <code><span title="float">float</span> | None</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>unit-length</p>
-              </div>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td><code><span title="pinnjax.dataclass.normalization.Normalization.stress">stress</span></code></td>
-            <td>
-                  <code><span title="float">float</span> | None</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>unit-stress</p>
-              </div>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td><code><span title="pinnjax.dataclass.normalization.Normalization.displacement">displacement</span></code></td>
-            <td>
-                  <code><span title="float">float</span> | None</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>unit-displacement</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-<details class="warning" open>
-  <summary>This class is expected to be deprecated and replaced with</summary>
-  <p>something more generalizable.</p>
-</details>
-
-
-
-
-
-
-
-              <details class="mkdocstrings-source">
-                <summary>Source code in <code>pinnjax/dataclass/normalization.py</code></summary>
-                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 6</span>
-<span class="normal"> 7</span>
-<span class="normal"> 8</span>
-<span class="normal"> 9</span>
-<span class="normal">10</span>
-<span class="normal">11</span>
-<span class="normal">12</span>
-<span class="normal">13</span>
-<span class="normal">14</span>
-<span class="normal">15</span>
-<span class="normal">16</span>
-<span class="normal">17</span>
-<span class="normal">18</span>
-<span class="normal">19</span>
-<span class="normal">20</span>
-<span class="normal">21</span>
-<span class="normal">22</span>
-<span class="normal">23</span>
-<span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@frozen</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Normalization</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Holding Class for Normalization Reference Parameters.</span>
-
-<span class="sd">    Attributes:</span>
-<span class="sd">        length: unit-length</span>
-<span class="sd">        stress: unit-stress</span>
-<span class="sd">        displacement: unit-displacement</span>
-
-<span class="sd">    Warning: This class is expected to be deprecated and replaced with</span>
-<span class="sd">        something more generalizable.</span>
-
-<span class="sd">    """</span>
-
-    <span class="n">length</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">stress</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">displacement</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">indent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a string of the [`Optimization`][pinnjax.Optimization] object.</span>
-
-<span class="sd">        Args:</span>
-<span class="sd">            indent: Indentation level used for the formatted output.</span>
-<span class="sd">                Each level corresponds to two spaces.</span>
-<span class="sd">                Default: 0.</span>
-
-<span class="sd">        Examples:</span>
-<span class="sd">            &gt;&gt;&gt; import pinnjax</span>
-<span class="sd">            &gt;&gt;&gt; normalization = pinnjax.Normalization(</span>
-<span class="sd">            ...     length=10,</span>
-<span class="sd">            ...     stress=5,</span>
-<span class="sd">            ...     displacement=1.5</span>
-<span class="sd">            ...    )</span>
-<span class="sd">            &gt;&gt;&gt; print(normalization)</span>
-<span class="sd">            Normalization:</span>
-<span class="sd">              length: 10</span>
-<span class="sd">              stress: 5</span>
-<span class="sd">              displacement: 1.5</span>
-
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">_print_attrs_class</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="n">indent</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="c1"># noqa: D105</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">indent</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-</code></pre></div></td></tr></table></div>
-              </details>
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="pinnjax.dataclass.normalization.Normalization.to_string" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">to_string</span>
-
-
-<a href="#pinnjax.dataclass.normalization.Normalization.to_string" class="headerlink" title="Permanent link">#</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">to_string</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">indent</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="str">str</span></span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Return a string of the <a class="autorefs autorefs-internal" title="            Optimization" href="#pinnjax.dataclass.model_config.Optimization"><code>Optimization</code></a> object.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Default</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                <code>indent</code>
-            </td>
-            <td>
-                  <code><span title="int">int</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Indentation level used for the formatted output.
-Each level corresponds to two spaces.
-Default: 0.</p>
-              </div>
-            </td>
-            <td>
-                  <code>0</code>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="language-pycon highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pinnjax</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">normalization</span> <span class="o">=</span> <span class="n">pinnjax</span><span class="o">.</span><span class="n">Normalization</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">length</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">stress</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">displacement</span><span class="o">=</span><span class="mf">1.5</span>
-<span class="gp">... </span>   <span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">normalization</span><span class="p">)</span>
-<span class="go">Normalization:</span>
-<span class="go">  length: 10</span>
-<span class="go">  stress: 5</span>
-<span class="go">  displacement: 1.5</span>
-</code></pre></div>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>pinnjax/dataclass/normalization.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">to_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">indent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return a string of the [`Optimization`][pinnjax.Optimization] object.</span>
-
-<span class="sd">    Args:</span>
-<span class="sd">        indent: Indentation level used for the formatted output.</span>
-<span class="sd">            Each level corresponds to two spaces.</span>
-<span class="sd">            Default: 0.</span>
-
-<span class="sd">    Examples:</span>
-<span class="sd">        &gt;&gt;&gt; import pinnjax</span>
-<span class="sd">        &gt;&gt;&gt; normalization = pinnjax.Normalization(</span>
-<span class="sd">        ...     length=10,</span>
-<span class="sd">        ...     stress=5,</span>
-<span class="sd">        ...     displacement=1.5</span>
-<span class="sd">        ...    )</span>
-<span class="sd">        &gt;&gt;&gt; print(normalization)</span>
-<span class="sd">        Normalization:</span>
-<span class="sd">          length: 10</span>
-<span class="sd">          stress: 5</span>
-<span class="sd">          displacement: 1.5</span>
 
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">_print_attrs_class</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="n">indent</span><span class="p">)</span>
